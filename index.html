@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+<title>HEALTHYFUN - Smart Vending IoT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --background: hsl(80,40%,97%);
+  --foreground: hsl(130,60%,10%);
+  --card: hsl(0,0%,100%);
+  --primary: hsl(88,50%,48%);
+  --primary-foreground: hsl(0,0%,100%);
+  --primary-deep: hsl(123,60%,24%);
+  --primary-glow: hsl(88,60%,65%);
+  --secondary: hsl(88,40%,85%);
+  --secondary-foreground: hsl(123,60%,24%);
+  --muted: hsl(80,30%,94%);
+  --muted-fg: hsl(130,15%,40%);
+  --border: hsl(88,25%,85%);
+  --success: hsl(142,60%,40%);
+  --warning: hsl(38,92%,55%);
+  --destructive: hsl(0,70%,55%);
+  --radius: 1rem;
+  --shadow-soft: 0 4px 20px -8px hsl(123 60% 24% / 0.15);
+  --shadow-elevated: 0 20px 50px -20px hsl(123 60% 24% / 0.25);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;max-width:100vw;}
+body{font-family:'Inter',sans-serif;background:var(--background);color:var(--foreground);min-height:100vh;touch-action:pan-y;-ms-touch-action:pan-y;overflow-x:hidden;max-width:100vw;position:relative;}
+h1,h2,h3,h4,h5,h6,.font-display{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-0.02em;}
+button{cursor:pointer;font-family:inherit;}
+input{font-family:inherit;}
+
+/* ============ RESPONSIVE BREAKPOINTS ============ */
+/* Mobile: ≤480px | Tablet: 481–900px | Desktop: >900px */
+
+/* topbar mobile */
+@media(max-width:600px){
+  .topbar{padding:0 1rem;gap:.5rem;height:56px;}
+  .topbar-nav{display:none !important;}
+  .btn-cta{display:none !important;}
+  .role-toggle{display:none !important;}
+  .mobile-menu-btn{display:flex !important;}
+}
+@media(min-width:601px){
+  .mobile-menu-btn{display:none !important;}
+}
+.mobile-menu-btn{display:none;align-items:center;justify-content:center;width:36px;height:36px;background:var(--secondary);border:none;border-radius:8px;cursor:pointer;margin-left:auto;flex-shrink:0;}
+.mobile-drawer{position:fixed;inset:0;z-index:200;flex-direction:column;}
+.mobile-drawer-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);}
+.mobile-drawer-panel{position:absolute;top:0;right:0;width:72vw;max-width:280px;height:100%;background:var(--card);border-left:1px solid var(--border);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:.25rem;box-shadow:-8px 0 32px hsl(123 60% 24%/.15);animation:slideFromRight .25s cubic-bezier(.16,1,.3,1);}
+@keyframes slideFromRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.mobile-drawer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.mobile-drawer-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.875rem;color:var(--primary-deep);}
+.mobile-close-btn{background:var(--muted);border:none;border-radius:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted-fg);}
+.mobile-nav-link{padding:.75rem 1rem;border-radius:10px;font-size:.9375rem;font-weight:500;color:var(--muted-fg);background:transparent;border:none;text-align:left;display:flex;align-items:center;gap:.625rem;transition:all .15s;width:100%;}
+.mobile-nav-link:hover,.mobile-nav-link.active{color:var(--primary-deep);background:var(--secondary);font-weight:600;}
+.mobile-cta-wrap{margin-top:auto;padding-top:1rem;border-top:1px solid var(--border);}
+.mobile-cta-btn{width:100%;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;border:none;padding:.75rem 1.25rem;border-radius:999px;font-weight:700;font-size:.9375rem;cursor:pointer;}
+
+/* hero mobile */
+@media(max-width:600px){
+  .hero-content{padding:2rem 1rem;}
+  .hero-title{font-size:2rem;}
+  .hero-sub{font-size:.9375rem;}
+  .btn-hero-primary,.btn-hero-outline{padding:.625rem 1.25rem;font-size:.875rem;}
+  .hero-stats{gap:.75rem;}
+}
+
+/* sections mobile */
+@media(max-width:600px){
+  .section{padding:3rem 1rem;}
+  .how-section{padding:3rem 1rem;}
+  .section-title{font-size:1.5rem;}
+  .feature-grid{grid-template-columns:1fr;}
+  .steps-grid{grid-template-columns:1fr;}
+}
+
+/* vending mobile */
+@media(max-width:600px){
+  .vending-page{padding:1rem;}
+  .vending-title{font-size:1.5rem;}
+  .vending-layout{grid-template-columns:1fr;}
+  .product-grid{grid-template-columns:repeat(2,1fr);gap:.625rem;}
+  .cart-sidebar{position:static;margin-top:1rem;}
+}
+
+.sidebar-footer{padding:1rem 1.5rem;font-size:.8rem;color:var(--muted-fg);}
+.sidebar-label{white-space:nowrap;}
+
+/* admin mobile */
+@media(max-width:900px){
+  .admin-layout{grid-template-columns:1fr;min-height:auto;}
+  .sidebar{border-right:none;border-bottom:2px solid var(--border);padding:.25rem 0 0;overflow:hidden;}
+  .sidebar-footer{display:none;}
+  .sidebar-menu{display:flex;flex-direction:row;overflow:hidden;gap:0;}
+  .sidebar-item{white-space:nowrap;padding:.5rem .25rem .625rem;font-size:.7rem;border-right:none !important;flex:1;justify-content:center;align-items:center;text-align:center;flex-direction:column;gap:.25rem;min-width:0;}
+  .sidebar-item.active{border-right:none !important;border-bottom:3px solid var(--primary);background:var(--secondary);}
+  .sidebar-label{font-size:.65rem;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  .admin-main{padding:.875rem;width:100%;box-sizing:border-box;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .charts-grid{grid-template-columns:1fr;}
+  .machines-grid{grid-template-columns:1fr;}
+  .admin-topbar{flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:.625rem;}
+  .stat-card{padding:.875rem;}
+  .stat-card-val{font-size:1.25rem;}
+  .admin-title{font-size:1.25rem;}
+  .data-table{font-size:.75rem;}
+  .data-table th,.data-table td{padding:.5rem .625rem;}
+  .sidebar-item{padding:.375rem .125rem .5rem;}
+  .sidebar-label{font-size:.6rem;}
+}
+
+/* overflow table on small screens */
+@media(max-width:700px){
+  .data-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+}
+
+/* game mobile */
+@media(max-width:600px){
+  .game-page{padding:1rem .5rem;}
+  .game-card{padding:1.5rem 1rem;}
+  .game-word{font-size:2.5rem;}
+}
+
+/* konsep mobile */
+@media(max-width:600px){
+  .konsep-page{padding:2rem 1rem;}
+  .tech-grid{grid-template-columns:repeat(2,1fr);}
+}
+
+/* footer mobile */
+@media(max-width:600px){
+  footer{flex-direction:column;align-items:flex-start;padding:1.25rem 1rem;}
+}
+/* scrollbar */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--muted);}
+::-webkit-scrollbar-thumb{background:var(--secondary);border-radius:3px;}
+
+/* animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes pulseSoft{0%,100%{opacity:1;}50%{opacity:.7;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes slideIn{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes scaleIn{from{transform:scale(.92);opacity:0;}to{transform:scale(1);opacity:1;}}
+.animate-fade-up{animation:fadeUp .6s ease both;}
+.animate-fade-in{animation:fadeIn .4s ease both;}
+.animate-pulse-soft{animation:pulseSoft 2s ease-in-out infinite;}
+.animate-slide-in{animation:slideIn .4s cubic-bezier(.16,1,.3,1) both;}
+.animate-scale-in{animation:scaleIn .35s cubic-bezier(.16,1,.3,1) both;}
+
+/* topbar */
+.topbar{position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);background:hsl(80 40% 97%/0.88);border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;padding:0 2rem;gap:1.5rem;width:100%;max-width:100vw;overflow:hidden;}
+.topbar-nav{display:flex;gap:.25rem;margin:0 auto;flex-shrink:1;overflow:hidden;}
+.nav-link{padding:.375rem .875rem;border-radius:999px;font-size:.875rem;font-weight:500;color:var(--muted-fg);background:transparent;border:none;transition:all .2s;text-decoration:none;white-space:nowrap;}
+.nav-link:hover{color:var(--primary-deep);background:var(--secondary);}
+.nav-link.active{color:var(--primary-deep);background:var(--secondary);font-weight:600;}
+.btn-cta{background:var(--primary);color:#fff;border:none;padding:.5rem 1.25rem;border-radius:999px;font-weight:600;font-size:.875rem;transition:all .2s;box-shadow:var(--shadow-soft);flex-shrink:0;white-space:nowrap;}
+.btn-cta:hover{filter:brightness(1.08);box-shadow:var(--shadow-elevated);}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--foreground);padding:.5rem 1.25rem;border-radius:999px;font-weight:500;font-size:.875rem;transition:all .2s;}
+.btn-outline:hover{background:var(--secondary);border-color:var(--primary);}
+.logo-wrap{display:flex;align-items:center;gap:.5rem;text-decoration:none;flex-shrink:0;}
+.logo-mark{width:38px;height:38px;background:linear-gradient(135deg,hsl(88,55%,42%),hsl(123,65%,20%));border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px hsl(123 60% 24%/.3);}
+.logo-text{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.125rem;color:var(--primary-deep);letter-spacing:-0.03em;}
+.logo-text span{color:var(--primary);}
+
+/* ============ LANDING ============ */
+.page-wrap{width:100%;max-width:100vw;overflow-x:hidden;}
+.hero{position:relative;min-height:calc(100vh - 64px);display:flex;align-items:center;overflow:hidden;width:100%;}
+.hero-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1400&q=80') center/cover no-repeat;opacity:.9;}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(90deg,hsl(80,40%,97%) 0%,hsl(80,40%,97%,.95) 35%,hsl(80,40%,97%,.4) 60%,transparent 100%);}
+.hero-content{position:relative;z-index:1;max-width:680px;padding:4rem 2rem;}
+.hero-pill{display:inline-flex;align-items:center;gap:.375rem;background:var(--secondary);color:var(--primary-deep);padding:.25rem .875rem;border-radius:999px;font-size:.8rem;font-weight:600;margin-bottom:1.5rem;}
+.hero-title{font-size:clamp(2.75rem,6vw,4.5rem);font-weight:800;line-height:1.02;margin-bottom:1.25rem;color:var(--primary-deep);}
+.hero-title span{color:var(--primary);}
+.hero-sub{font-size:1.0625rem;color:var(--muted-fg);line-height:1.65;margin-bottom:2rem;max-width:480px;}
+.hero-btns{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:2.5rem;}
+.btn-hero-primary{background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;border:none;padding:.75rem 1.75rem;border-radius:999px;font-weight:700;font-size:1rem;display:flex;align-items:center;gap:.5rem;transition:all .25s;box-shadow:var(--shadow-elevated);}
+.btn-hero-primary:hover{transform:translateY(-2px);box-shadow:0 24px 50px -15px hsl(123 60% 24%/.35);}
+.btn-hero-outline{background:#fff;border:1.5px solid var(--border);color:var(--foreground);padding:.75rem 1.75rem;border-radius:999px;font-weight:600;font-size:1rem;display:flex;align-items:center;gap:.5rem;transition:all .25s;}
+.btn-hero-outline:hover{border-color:var(--primary);background:var(--secondary);}
+.hero-stats{display:flex;gap:1.5rem;flex-wrap:wrap;}
+.stat-item{font-size:.875rem;color:var(--muted-fg);}
+.stat-item strong{color:var(--primary-deep);font-weight:700;}
+.stat-sep{color:var(--border);}
+
+/* sections */
+.section{padding:5rem 2rem;}
+.section-center{text-align:center;}
+.section-label{font-size:.8rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem;}
+.section-title{font-size:clamp(1.75rem,3.5vw,2.5rem);font-weight:800;color:var(--primary-deep);margin-bottom:.75rem;}
+.section-sub{color:var(--muted-fg);font-size:1.0625rem;max-width:560px;margin:0 auto 3rem;}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;max-width:1100px;margin:0 auto;}
+.feature-card{background:var(--card);padding:2rem;border-radius:1.25rem;border:1px solid var(--border);box-shadow:var(--shadow-soft);transition:all .25s;}
+.feature-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-elevated);}
+.feat-icon{width:52px;height:52px;background:linear-gradient(135deg,hsl(88,50%,48%,.12),hsl(123,60%,24%,.08));border:1.5px solid hsl(88,50%,48%,.2);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;}
+.feat-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.0625rem;color:var(--primary-deep);margin-bottom:.5rem;}
+.feat-desc{color:var(--muted-fg);font-size:.9375rem;line-height:1.6;}
+
+.how-section{background:hsl(88,40%,85%,.4);padding:5rem 2rem;}
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;max-width:1100px;margin:0 auto 3rem;}
+.step-item{position:relative;}
+.step-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:5rem;font-weight:800;color:var(--primary);opacity:.2;line-height:1;}
+.step-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.125rem;color:var(--primary-deep);margin:.25rem 0 .5rem;}
+.step-desc{color:var(--muted-fg);font-size:.9375rem;line-height:1.6;}
+.btn-start{background:var(--primary);color:#fff;border:none;padding:.875rem 2.25rem;border-radius:999px;font-weight:700;font-size:1rem;display:flex;align-items:center;gap:.5rem;margin:0 auto;transition:all .25s;}
+.btn-start:hover{filter:brightness(1.08);transform:translateY(-2px);}
+
+footer{border-top:1px solid var(--border);padding:1.75rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.footer-copy{color:var(--muted-fg);font-size:.875rem;}
+.footer-links{display:flex;gap:1.25rem;}
+.footer-links a{color:var(--muted-fg);font-size:.875rem;text-decoration:none;}
+.footer-links a:hover{color:var(--primary-deep);}
+
+/* ============ VENDING ============ */
+.vending-page{max-width:1400px;margin:0 auto;padding:2rem;}
+.vending-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;flex-wrap:wrap;gap:1rem;}
+.vending-sub{font-size:.875rem;color:var(--muted-fg);margin-bottom:.25rem;}
+.vending-title{font-size:2.25rem;font-weight:800;color:var(--primary-deep);}
+.btn-game-link{background:var(--card);border:1px solid var(--border);color:var(--primary-deep);padding:.625rem 1.25rem;border-radius:999px;font-size:.875rem;font-weight:600;display:flex;align-items:center;gap:.5rem;transition:all .2s;}
+.btn-game-link:hover{background:var(--secondary);border-color:var(--primary);}
+.filter-chips{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.chip{padding:.375rem 1rem;border-radius:999px;font-size:.875rem;font-weight:600;border:none;cursor:pointer;transition:all .2s;}
+.chip-active{background:var(--primary);color:#fff;box-shadow:var(--shadow-soft);}
+.chip-inactive{background:hsl(88,40%,85%,.6);color:var(--primary-deep);}
+.chip-inactive:hover{background:var(--secondary);}
+.vending-layout{display:grid;grid-template-columns:1fr 360px;gap:2rem;}
+@media(max-width:900px){.vending-layout{grid-template-columns:1fr;}}
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:700px){.product-grid{grid-template-columns:repeat(2,1fr);}}
+.product-card{background:var(--card);border-radius:1rem;overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:all .25s;position:relative;}
+.product-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-elevated);}
+.product-card.out-of-stock{opacity:.6;pointer-events:none;}
+.product-img-wrap{position:relative;aspect-ratio:1;overflow:hidden;background:var(--muted);}
+.product-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+.product-card:hover .product-img-wrap img{transform:scale(1.05);}
+.badge-sisa{position:absolute;top:.5rem;right:.5rem;background:var(--warning);color:#fff;font-size:.7rem;font-weight:700;padding:.2rem .5rem;border-radius:999px;}
+.badge-habis{position:absolute;inset:0;background:hsl(0,0%,0%,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.875rem;}
+.product-info{padding:.625rem;}
+.product-name{font-weight:600;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--foreground);}
+.product-price-row{display:flex;justify-content:space-between;align-items:center;margin-top:.2rem;}
+.product-price{color:var(--primary);font-weight:700;font-size:.875rem;}
+.product-kcal{color:var(--muted-fg);font-size:.75rem;}
+
+/* cart */
+.cart-sidebar{background:var(--card);border-radius:1.25rem;border:1px solid var(--border);padding:1.25rem;position:sticky;top:88px;height:fit-content;}
+.cart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.cart-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1rem;color:var(--primary-deep);display:flex;align-items:center;gap:.5rem;}
+.cart-badge{background:var(--secondary);color:var(--primary-deep);font-size:.75rem;font-weight:700;padding:.1rem .5rem;border-radius:999px;}
+.cart-empty{text-align:center;padding:2rem 0;color:var(--muted-fg);font-size:.875rem;}
+.cart-items{display:flex;flex-direction:column;gap:.625rem;margin-bottom:1rem;}
+.cart-item{display:flex;align-items:center;gap:.625rem;}
+.cart-item-emoji{font-size:1.375rem;flex-shrink:0;}
+.cart-item-info{flex:1;min-width:0;}
+.cart-item-name{font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cart-item-price{font-size:.75rem;color:var(--primary);font-weight:600;}
+.stepper{display:flex;align-items:center;gap:.375rem;background:var(--muted);border-radius:999px;padding:.1rem .25rem;}
+.stepper-btn{width:22px;height:22px;border:none;background:transparent;color:var(--primary-deep);font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background .15s;font-size:.875rem;}
+.stepper-btn:hover{background:var(--secondary);}
+.stepper-qty{font-size:.8rem;font-weight:600;min-width:16px;text-align:center;}
+.del-btn{background:none;border:none;color:var(--muted-fg);padding:.2rem;border-radius:.25rem;transition:color .15s;}
+.del-btn:hover{color:var(--destructive);}
+.cart-divider{border:none;border-top:1px solid var(--border);margin:.75rem 0;}
+.cart-row{display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.375rem;}
+.cart-row.total{font-weight:700;font-size:1rem;color:var(--primary-deep);}
+.coupon-banner{background:hsl(88,50%,48%,.1);border:1px solid hsl(88,50%,48%,.3);border-radius:.75rem;padding:.625rem .875rem;margin:.75rem 0;display:flex;justify-content:space-between;align-items:center;}
+.coupon-text{font-size:.8rem;color:var(--primary-deep);font-weight:600;}
+.coupon-timer{font-size:.75rem;color:var(--primary);font-weight:700;}
+.btn-pay{width:100%;background:var(--primary);color:#fff;border:none;padding:.875rem;border-radius:999px;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:all .25s;margin-top:.75rem;}
+.btn-pay:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.btn-pay:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:hsl(0,0%,0%/.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px);}
+.modal-box{background:var(--card);border-radius:1.5rem;max-width:420px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-elevated);}
+.modal-product-img{width:100%;height:180px;object-fit:cover;border-radius:1.5rem 1.5rem 0 0;}
+.modal-body{padding:1.25rem;}
+.modal-cat-badge{display:inline-block;background:var(--secondary);color:var(--primary-deep);font-size:.7rem;font-weight:700;padding:.2rem .625rem;border-radius:999px;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em;}
+.modal-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.25rem;color:var(--primary-deep);}
+.modal-tagline{font-size:.875rem;color:var(--muted-fg);margin:.2rem 0 .5rem;}
+.modal-price{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;color:var(--primary);font-size:1.25rem;}
+.nutri-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.625rem;margin:1rem 0;}
+.nutri-pill{background:var(--muted);border-radius:.75rem;padding:.625rem;text-align:center;}
+.nutri-val{font-weight:700;font-size:1rem;color:var(--primary-deep);}
+.nutri-unit{font-size:.7rem;color:var(--muted-fg);}
+.nutri-label{font-size:.7rem;color:var(--muted-fg);margin-top:.1rem;}
+.modal-section{margin-top:1rem;}
+.modal-section-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--primary-deep);margin-bottom:.5rem;display:flex;align-items:center;gap:.375rem;}
+.benefit-item{display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--foreground);margin-bottom:.375rem;}
+.good-for-chips{display:flex;flex-wrap:wrap;gap:.375rem;}
+.gf-chip{background:var(--secondary);color:var(--primary-deep);padding:.25rem .75rem;border-radius:999px;font-size:.75rem;font-weight:500;}
+.btn-add-cart{width:100%;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;border:none;padding:.875rem;border-radius:999px;font-weight:700;font-size:.9375rem;margin-top:1.25rem;transition:all .25s;}
+.btn-add-cart:hover{transform:translateY(-1px);filter:brightness(1.05);}
+.modal-close{position:absolute;top:.875rem;right:.875rem;background:hsl(0,0%,0%/.15);border:none;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.125rem;cursor:pointer;}
+
+/* QRIS modal */
+.qris-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.375rem;text-align:center;color:var(--primary-deep);}
+.qris-sub{text-align:center;color:var(--muted-fg);font-size:.875rem;margin:.5rem 0 1.5rem;}
+.qr-grid{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;width:200px;margin:0 auto;}
+.qr-cell{aspect-ratio:1;border-radius:2px;}
+.qris-total{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.75rem;text-align:center;color:var(--primary-deep);margin:1.25rem 0;}
+.btn-sim-pay{width:100%;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;border:none;padding:1rem;border-radius:999px;font-weight:700;font-size:1rem;transition:all .25s;}
+.btn-sim-pay:hover{filter:brightness(1.08);}
+
+/* robot */
+.robot-wrap{display:flex;flex-direction:column;align-items:center;padding:2.5rem;gap:1rem;}
+.robot-icon{width:80px;height:80px;border-radius:1rem;background:linear-gradient(135deg,var(--primary),var(--primary-deep));display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.robot-text{font-weight:600;color:var(--primary-deep);text-align:center;}
+
+/* ============ GAME ============ */
+.game-page{max-width:800px;margin:0 auto;padding:2.5rem 1rem;}
+.game-card{background:var(--card);border-radius:1.75rem;padding:2.5rem;border:1px solid var(--border);box-shadow:var(--shadow-elevated);}
+.game-status{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;}
+.game-chips{display:flex;gap:.625rem;}
+.game-chip{background:var(--secondary);color:var(--primary-deep);padding:.3rem .875rem;border-radius:999px;font-size:.8125rem;font-weight:600;display:flex;align-items:center;gap:.375rem;}
+.timer-ring{position:relative;width:52px;height:52px;}
+.timer-svg{position:absolute;inset:0;transform:rotate(-90deg);}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9375rem;color:var(--primary-deep);}
+.timer-danger .timer-num{color:var(--destructive);}
+.game-word-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-fg);text-align:center;margin-bottom:.5rem;}
+.game-word{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(2.5rem,8vw,4.5rem);font-weight:800;color:var(--primary-deep);text-align:center;margin-bottom:1.5rem;line-height:1;}
+.game-hint{font-size:.9375rem;color:var(--muted-fg);text-align:center;display:flex;align-items:center;justify-content:center;gap:.5rem;margin-bottom:1.75rem;}
+.hint-letter{background:var(--primary);color:#fff;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-weight:700;font-size:.875rem;}
+.game-input-row{display:flex;gap:.75rem;}
+.game-input{flex:1;height:52px;border:2px solid var(--border);border-radius:.875rem;padding:0 1rem;font-size:1rem;background:var(--card);color:var(--foreground);outline:none;transition:border-color .2s;}
+.game-input:focus{border-color:var(--primary);}
+.btn-kirim{background:var(--primary);color:#fff;border:none;padding:0 1.75rem;border-radius:.875rem;font-weight:700;font-size:.9375rem;height:52px;white-space:nowrap;transition:all .2s;}
+.btn-kirim:hover{filter:brightness(1.08);}
+.feedback{margin-top:1rem;padding:.75rem 1rem;border-radius:.875rem;font-weight:600;font-size:.9rem;text-align:center;}
+.feedback-ok{background:hsl(142,60%,40%,.1);color:var(--success);}
+.feedback-err{background:hsl(0,70%,55%,.1);color:var(--destructive);}
+.history-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem;}
+.hist-chip{padding:.3rem .75rem;border-radius:999px;font-size:.75rem;font-weight:600;}
+.hist-ok{background:hsl(142,60%,40%,.1);color:var(--success);}
+.hist-err{background:hsl(0,70%,55%,.1);color:var(--destructive);}
+
+/* game modal */
+.game-modal-body{padding:2rem;text-align:center;}
+.trophy-box{width:72px;height:72px;border-radius:1rem;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:2rem;}
+.trophy-win{background:linear-gradient(135deg,var(--primary),var(--primary-deep));}
+.trophy-lose{background:var(--muted);}
+.modal-score{color:var(--muted-fg);font-size:.9375rem;margin:.5rem 0 1.25rem;}
+.coupon-card{background:linear-gradient(135deg,var(--primary),var(--primary-deep));border-radius:1rem;padding:1.25rem;color:#fff;margin-bottom:1.25rem;}
+.coupon-discount{font-family:'Plus Jakarta Sans',sans-serif;font-size:2rem;font-weight:800;}
+.coupon-code{font-size:.9375rem;opacity:.85;margin:.25rem 0;}
+.coupon-note{font-size:.75rem;opacity:.7;}
+.modal-btns{display:flex;gap:.75rem;flex-direction:column;}
+.btn-try-again{background:var(--secondary);color:var(--primary-deep);border:none;padding:.875rem;border-radius:999px;font-weight:700;font-size:.9375rem;transition:all .2s;}
+.btn-try-again:hover{background:var(--border);}
+.btn-use-coupon{background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;border:none;padding:.875rem;border-radius:999px;font-weight:700;font-size:.9375rem;transition:all .2s;}
+.btn-use-coupon:hover{filter:brightness(1.08);}
+
+/* ============ ADMIN ============ */
+.admin-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px);width:100%;overflow:hidden;}
+@media(max-width:900px){.admin-layout{grid-template-columns:1fr;}}
+.sidebar{background:var(--card);border-right:1px solid var(--border);padding:1.25rem 0;overflow:hidden;}
+.sidebar-header{padding:.5rem 1.5rem 1rem;display:flex;align-items:center;gap:.625rem;}
+.sidebar-logo{width:32px;height:32px;background:linear-gradient(135deg,hsl(88,55%,42%),hsl(123,65%,20%));border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sidebar-brand{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:.9375rem;color:var(--primary-deep);}
+.sidebar-menu{list-style:none;overflow:hidden;}
+.sidebar-item{display:flex;align-items:center;gap:.75rem;padding:.75rem 1.5rem;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;color:var(--muted-fg);}
+.sidebar-item:hover{color:var(--primary-deep);background:var(--muted);}
+.sidebar-item.active{color:var(--primary-deep);background:var(--secondary);font-weight:600;border-right:3px solid var(--primary);}
+.admin-main{padding:2rem;background:var(--background);width:100%;min-width:0;overflow-x:hidden;}
+.admin-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;}
+.admin-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.75rem;color:var(--primary-deep);}
+.role-toggle{display:flex;background:var(--muted);border-radius:999px;padding:.25rem;}
+.role-btn{padding:.375rem 1rem;border-radius:999px;border:none;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.role-btn.active{background:var(--primary);color:#fff;box-shadow:var(--shadow-soft);}
+.role-btn.inactive{background:transparent;color:var(--muted-fg);}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:1.25rem;box-shadow:var(--shadow-soft);}
+.stat-card-icon{width:40px;height:40px;background:var(--secondary);border-radius:.625rem;display:flex;align-items:center;justify-content:center;margin-bottom:.875rem;font-size:1.125rem;}
+.stat-card-label{font-size:.8rem;color:var(--muted-fg);margin-bottom:.25rem;}
+.stat-card-val{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.625rem;color:var(--primary-deep);}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+@media(max-width:900px){.charts-grid{grid-template-columns:1fr;}}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:1.25rem;box-shadow:var(--shadow-soft);}
+.chart-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:.9375rem;color:var(--primary-deep);margin-bottom:.25rem;}
+.chart-sub{font-size:.75rem;color:var(--muted-fg);margin-bottom:1rem;}
+.machines-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:900px){.machines-grid{grid-template-columns:1fr;}}
+.machine-card{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:1.25rem;}
+.machine-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;}
+.machine-id{font-size:.75rem;color:var(--muted-fg);}
+.machine-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;color:var(--primary-deep);}
+.machine-loc{font-size:.8rem;color:var(--muted-fg);}
+.badge-online{background:hsl(142,60%,40%,.15);color:var(--success);padding:.2rem .625rem;border-radius:999px;font-size:.75rem;font-weight:700;display:flex;align-items:center;gap:.3rem;}
+.badge-offline{background:hsl(0,70%,55%,.15);color:var(--destructive);padding:.2rem .625rem;border-radius:999px;font-size:.75rem;font-weight:700;display:flex;align-items:center;gap:.3rem;}
+.machine-temp{font-family:'Plus Jakarta Sans',sans-serif;font-size:2.25rem;font-weight:800;color:var(--primary-deep);}
+.machine-temp span{font-size:1rem;}
+.machine-updated{font-size:.75rem;color:var(--muted-fg);margin-top:.25rem;}
+
+/* table */
+.data-table{width:100%;border-collapse:collapse;font-size:.875rem;}
+.data-table th{text-align:left;padding:.625rem 1rem;font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg);border-bottom:1px solid var(--border);}
+.data-table td{padding:.625rem 1rem;border-bottom:1px solid hsl(88,25%,85%,.5);color:var(--foreground);}
+.data-table tr:hover td{background:var(--muted);}
+.badge-warn{background:hsl(0,70%,55%,.1);color:var(--destructive);padding:.15rem .5rem;border-radius:999px;font-size:.7rem;font-weight:600;}
+.badge-ok{background:hsl(142,60%,40%,.1);color:var(--success);padding:.15rem .5rem;border-radius:999px;font-size:.7rem;font-weight:600;}
+.notif-list{display:flex;flex-direction:column;gap:.875rem;}
+.notif-item{display:flex;align-items:flex-start;gap:.875rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:1rem;}
+.notif-icon{width:36px;height:36px;border-radius:.625rem;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.notif-icon.warn{background:hsl(38,92%,55%,.15);color:var(--warning);}
+.notif-icon.err{background:hsl(0,70%,55%,.15);color:var(--destructive);}
+.notif-icon.info{background:hsl(88,50%,48%,.15);color:var(--primary);}
+.notif-msg{font-size:.9rem;font-weight:500;color:var(--foreground);}
+.notif-time{font-size:.75rem;color:var(--muted-fg);margin-top:.2rem;}
+
+/* ============ KONSEP ============ */
+.konsep-page{max-width:960px;margin:0 auto;padding:3rem 2rem;}
+.konsep-section{margin-bottom:4rem;}
+.konsep-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.75rem;color:var(--primary-deep);margin-bottom:1.25rem;display:flex;align-items:center;gap:.75rem;}
+.arch-box{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:1.75rem;font-family:monospace;font-size:.875rem;line-height:1.9;color:var(--primary-deep);overflow-x:auto;box-shadow:var(--shadow-soft);}
+.flow-steps{display:flex;flex-direction:column;gap:1rem;}
+.flow-step{display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;background:var(--card);border:1px solid var(--border);border-radius:1rem;}
+.flow-num{width:36px;height:36px;background:var(--primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+.flow-text{font-weight:500;font-size:.9375rem;}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;}
+.tech-card{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:1.25rem;text-align:center;}
+.tech-icon{font-size:2rem;margin-bottom:.625rem;}
+.tech-name{font-weight:700;font-size:.9375rem;color:var(--primary-deep);}
+.tech-desc{font-size:.8rem;color:var(--muted-fg);}
+.timeline{display:flex;flex-direction:column;gap:0;}
+.tl-item{display:flex;gap:1.5rem;align-items:flex-start;padding-bottom:1.75rem;position:relative;}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:17px;top:40px;bottom:0;width:2px;background:var(--border);}
+.tl-dot{width:36px;height:36px;border-radius:50%;background:var(--secondary);border:3px solid var(--primary);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.875rem;z-index:1;}
+.tl-content{padding-top:.25rem;}
+.tl-title{font-weight:700;color:var(--primary-deep);font-size:.9375rem;}
+.tl-desc{font-size:.875rem;color:var(--muted-fg);margin-top:.25rem;}
+
+/* toast */
+.toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:500;display:flex;flex-direction:column;gap:.5rem;}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:.875rem 1.25rem;box-shadow:var(--shadow-elevated);max-width:340px;font-size:.875rem;display:flex;align-items:center;gap:.625rem;animation:slideIn .4s ease;}
+.toast-success{border-left:4px solid var(--success);}
+.toast-error{border-left:4px solid var(--destructive);}
+
+/* misc */
+.page-wrap{animation:fadeIn .35s ease;}
+.mx-auto{margin:0 auto;}
+.text-center{text-align:center;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+const { useState, useEffect, useRef, useCallback, createContext, useContext } = React;
+
+// ============================================================
+// DATA
+// ============================================================
+const PRODUCTS = [
+  { id:'p1', name:'Salad Buah Cup', category:'Snack Sehat', price:18000, emoji:'🥗',
+    image:'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&q=80',
+    stock:8, expiresAt:'2026-04-28',
+    nutrition:{kcal:140,protein:2,sugar:18}, tagline:'Segar, ringan, dan penuh vitamin',
+    benefits:['Kaya vitamin C & antioksidan','Hidrasi alami','Rendah lemak'],
+    goodFor:['Diet rendah kalori','Daya tahan tubuh','Kulit sehat'] },
+  { id:'p2', name:'Sandwich Gandum Ayam', category:'Snack Sehat', price:22000, emoji:'🥪',
+    image:'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400&q=80',
+    stock:5, expiresAt:'2026-04-27',
+    nutrition:{kcal:320,protein:22,sugar:4}, tagline:'Protein tinggi, energi tahan lama',
+    benefits:['Sumber protein lengkap','Serat tinggi','Rendah lemak jenuh'],
+    goodFor:['Diabetes tipe 2','Pembentukan otot','Hipertensi'] },
+  { id:'p3', name:'Sandwich Gandum Veggie', category:'Snack Sehat', price:20000, emoji:'🥬',
+    image:'https://images.unsplash.com/photo-1509722747041-616f39b57569?w=400&q=80',
+    stock:6, expiresAt:'2026-04-27',
+    nutrition:{kcal:280,protein:10,sugar:5}, tagline:'Plant-based, kaya serat & mineral',
+    benefits:['Tinggi serat nabati','Antioksidan tinggi','Bebas kolesterol'],
+    goodFor:['Kolesterol tinggi','Vegetarian','Jantung'] },
+  { id:'p4', name:'Oatmeal Instan Cup', category:'Snack Sehat', price:15000, emoji:'🥣',
+    image:'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=400&q=80',
+    stock:10, expiresAt:'2026-06-15',
+    nutrition:{kcal:220,protein:6,sugar:8}, tagline:'Sarapan sehat dalam 2 menit',
+    benefits:['Beta-glucan penurun kolesterol','Kenyang lebih lama','Indeks glikemik rendah'],
+    goodFor:['Kolesterol','Diabetes','Pencernaan'] },
+  { id:'p5', name:'Granola Mix Cup', category:'Snack Sehat', price:17000, emoji:'🌾',
+    image:'https://images.pexels.com/photos/29516133/pexels-photo-29516133/free-photo-of-healthy-fruit-and-granola-bowl-on-outdoor-table.jpeg?auto=compress&cs=tinysrgb&w=400',
+    stock:3, expiresAt:'2026-05-20',
+    nutrition:{kcal:250,protein:7,sugar:12}, tagline:'Renyah & kaya probiotik',
+    benefits:['Probiotik dari yoghurt','Kalsium tinggi','Antioksidan biji-bijian'],
+    goodFor:['Tulang','Pencernaan','Sarapan praktis'] },
+  { id:'p6', name:'Trail Mix Kacang', category:'Snack Sehat', price:16000, emoji:'🥜',
+    image:'https://images.unsplash.com/photo-1608797178974-15b35a64ede9?w=400&q=80',
+    stock:3, expiresAt:'2026-07-01',
+    nutrition:{kcal:230,protein:8,sugar:10}, tagline:'Camilan berenergi tinggi',
+    benefits:['Omega-3 dari walnut','Zat besi dari kacang mete','Antioksidan cranberry'],
+    goodFor:['Jantung','Anemia','Fokus & otak'] },
+  { id:'p7', name:'Smoothie Berry', category:'Minuman', price:19000, emoji:'🫐',
+    image:'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=400&q=80',
+    stock:7, expiresAt:'2026-04-27',
+    nutrition:{kcal:160,protein:3,sugar:22}, tagline:'Antioksidan power dari buah merah',
+    benefits:['Antioksidan anthocyanin','Vitamin C dosis tinggi','Mendukung kesehatan otak'],
+    goodFor:['Daya tahan tubuh','Anti-aging','Kulit'] },
+  { id:'p8', name:'Smoothie Hijau', category:'Minuman', price:19000, emoji:'🥤',
+    image:'https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=400&q=80',
+    stock:5, expiresAt:'2026-04-27',
+    nutrition:{kcal:140,protein:4,sugar:16}, tagline:'Detox hijau dari ladang segar',
+    benefits:['Klorofil detoksifikasi','Zat besi dari bayam','Kalium dari pisang'],
+    goodFor:['Anemia','Detox','Tekanan darah'] },
+  { id:'p9', name:'Teh Hijau Dingin', category:'Minuman', price:12000, emoji:'🍵',
+    image:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&q=80',
+    stock:12, expiresAt:'2026-05-05',
+    nutrition:{kcal:30,protein:0,sugar:6}, tagline:'Segar, ringan, penuh EGCG',
+    benefits:['EGCG antioksidan kuat','Meningkatkan metabolisme','Efek menenangkan'],
+    goodFor:['Diabetes','Diet','Kolesterol'] },
+  { id:'p10', name:'Teh Herbal Chamomile', category:'Minuman', price:13000, emoji:'🌼',
+    image:'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&q=80',
+    stock:9, expiresAt:'2026-05-10',
+    nutrition:{kcal:20,protein:0,sugar:0}, tagline:'Tenang & rileks tanpa kafein',
+    benefits:['Tanpa kafein','Anti-inflamasi','Membantu tidur'],
+    goodFor:['Insomnia','Stres','Maag'] },
+  { id:'p11', name:'Susu Almond', category:'Minuman', price:16000, emoji:'🥛',
+    image:'https://images.unsplash.com/photo-1600718374662-0483d2b9da44?w=400&q=80',
+    stock:2, expiresAt:'2026-04-30',
+    nutrition:{kcal:90,protein:2,sugar:7}, tagline:'Bebas laktosa, kaya vitamin E',
+    benefits:['Bebas laktosa','Vitamin E tinggi','Rendah kalori'],
+    goodFor:['Intoleransi laktosa','Vegan','Kolesterol'] },
+  { id:'p12', name:'Protein Shake Vanila', category:'Minuman', price:25000, emoji:'💪',
+    image:'https://images.unsplash.com/photo-1622484212850-eb596d769edc?w=400&q=80',
+    stock:4, expiresAt:'2026-06-01',
+    nutrition:{kcal:200,protein:25,sugar:6}, tagline:'25g whey protein murni',
+    benefits:['25g protein per sajian','BCAA lengkap','Pemulihan otot cepat'],
+    goodFor:['Atlet & gym','Pemulihan','Lansia'] },
+];
+
+// ============================================================
+// TEBAK KATA - DATA & HELPERS
+// ============================================================
+const WORD_BANK = [
+  // Hewan
+  { word:'GAJAH', hint:'Hewan darat terbesar di dunia dengan belalai panjang', category:'🐘 Hewan' },
+  { word:'HARIMAU', hint:'Kucing besar bercorak belang, predator puncak hutan tropis', category:'🐅 Hewan' },
+  { word:'JERAPAH', hint:'Hewan dengan leher paling panjang di dunia', category:'🦒 Hewan' },
+  { word:'PINGUIN', hint:'Burung yang tidak bisa terbang, hidup di Antartika', category:'🐧 Hewan' },
+  { word:'LUMBA', hint:'Mamalia laut cerdas yang sering melompat di permukaan air', category:'🐬 Hewan' },
+  { word:'KELELAWAR', hint:'Satu-satunya mamalia yang bisa terbang, aktif di malam hari', category:'🦇 Hewan' },
+  { word:'BUAYA', hint:'Reptil besar bergigi tajam yang hidup di sungai & rawa', category:'🐊 Hewan' },
+  { word:'KOMODO', hint:'Kadal terbesar di dunia, endemik Indonesia', category:'🦎 Hewan' },
+  { word:'ORANGUTAN', hint:'Primata berbulu merah kecokelatan asal Kalimantan & Sumatra', category:'🦧 Hewan' },
+  { word:'CENDRAWASIH', hint:'Burung eksotis berbulu indah dari Papua', category:'🦜 Hewan' },
+  { word:'HIU', hint:'Ikan predator laut yang terkenal dengan sirip & gigi tajam', category:'🦈 Hewan' },
+  { word:'PLATIPUS', hint:'Mamalia berparuh bebek yang bertelur, dari Australia', category:'🦫 Hewan' },
+  { word:'SALAMANDER', hint:'Amfibi berekor yang mirip kadal, hidup di tempat lembap', category:'🦎 Hewan' },
+  { word:'TAPIR', hint:'Hewan berhidung panjang mirip babi, herbivora hutan tropis', category:'🐾 Hewan' },
+  { word:'MALEO', hint:'Burung endemik Sulawesi yang menguburkan telurnya di tanah panas', category:'🐦 Hewan' },
+
+  // Kota Indonesia & Dunia
+  { word:'SURABAYA', hint:'Kota pahlawan, kota terbesar kedua di Indonesia', category:'🏙️ Kota' },
+  { word:'YOGYAKARTA', hint:'Kota pelajar, pusat budaya Jawa, dekat Candi Borobudur', category:'🏙️ Kota' },
+  { word:'MAKASSAR', hint:'Ibukota Sulawesi Selatan, dikenal dengan Pantai Losari', category:'🏙️ Kota' },
+  { word:'PALEMBANG', hint:'Kota di Sumatra Selatan, terkenal dengan pempek', category:'🏙️ Kota' },
+  { word:'SEMARANG', hint:'Ibukota Jawa Tengah, terkenal dengan Kota Lama & Lumpia', category:'🏙️ Kota' },
+  { word:'BALIKPAPAN', hint:'Kota minyak di Kalimantan Timur, dekat ibu kota baru', category:'🏙️ Kota' },
+  { word:'MANADO', hint:'Ibukota Sulawesi Utara, terkenal dengan kuliner pedas & Bunaken', category:'🏙️ Kota' },
+  { word:'TOKYO', hint:'Ibukota Jepang, kota metropolitan terbesar di dunia', category:'🌏 Kota Dunia' },
+  { word:'PARIS', hint:'Kota mode & cinta, Menara Eiffel berdiri di sini', category:'🌏 Kota Dunia' },
+  { word:'KAIRO', hint:'Ibukota Mesir, dekat Piramida Giza dan Sungai Nil', category:'🌏 Kota Dunia' },
+  { word:'MOSKOW', hint:'Ibukota Rusia, rumah bagi Kremlin dan Lapangan Merah', category:'🌏 Kota Dunia' },
+  { word:'NAIROBI', hint:'Ibukota Kenya, gerbang menuju safari Afrika Timur', category:'🌏 Kota Dunia' },
+
+  // Penyakit & Kesehatan
+  { word:'DIABETES', hint:'Penyakit akibat kadar gula darah terlalu tinggi', category:'🏥 Kesehatan' },
+  { word:'HIPERTENSI', hint:'Tekanan darah tinggi, disebut juga "silent killer"', category:'🏥 Kesehatan' },
+  { word:'ANEMIA', hint:'Kondisi kekurangan sel darah merah atau hemoglobin', category:'🏥 Kesehatan' },
+  { word:'ASMA', hint:'Penyakit saluran napas yang menyebabkan sesak & mengi', category:'🏥 Kesehatan' },
+  { word:'MALARIA', hint:'Penyakit demam tinggi yang ditularkan nyamuk Anopheles', category:'🏥 Kesehatan' },
+  { word:'TUBERKULOSIS', hint:'Penyakit paru-paru menular yang disebabkan bakteri TB', category:'🏥 Kesehatan' },
+  { word:'OSTEOPOROSIS', hint:'Penyakit tulang rapuh dan mudah patah akibat kekurangan kalsium', category:'🏥 Kesehatan' },
+  { word:'KOLESTEROL', hint:'Zat lemak dalam darah yang jika berlebih memicu penyakit jantung', category:'🏥 Kesehatan' },
+  { word:'DENGUE', hint:'Demam berdarah yang ditularkan nyamuk Aedes aegypti', category:'🏥 Kesehatan' },
+  { word:'STROKE', hint:'Kondisi darurat saat aliran darah ke otak terhenti mendadak', category:'🏥 Kesehatan' },
+
+  // Buah & Makanan
+  { word:'MANGGIS', hint:'Buah tropis ungu disebut "ratu buah", kulitnya sumber xanthone', category:'🍇 Buah' },
+  { word:'RAMBUTAN', hint:'Buah merah berbulu, banyak tumbuh di Asia Tenggara', category:'🍈 Buah' },
+  { word:'SALAK', hint:'Buah bersisik cokelat seperti kulit ular, rasa manis-asam', category:'🍈 Buah' },
+  { word:'NANGKA', hint:'Buah tropis terbesar di pohon, bisa dimakan mentah atau dimasak', category:'🍈 Buah' },
+  { word:'BELIMBING', hint:'Buah berbentuk bintang jika dipotong, rasanya asam segar', category:'⭐ Buah' },
+  { word:'TEMPE', hint:'Makanan fermentasi kedelai asli Indonesia, tinggi protein', category:'🍱 Makanan' },
+  { word:'RENDANG', hint:'Masakan daging sapi Padang, dinobatkan salah satu makanan terenak di dunia', category:'🍱 Makanan' },
+  { word:'SOTO', hint:'Sup kuning khas Indonesia dengan kuah kaldu dan rempah', category:'🍲 Makanan' },
+  { word:'GADO', hint:'Salad sayuran khas Indonesia dengan bumbu kacang', category:'🥗 Makanan' },
+  { word:'KLEPON', hint:'Kue bulat hijau berisi gula merah, dilumuri kelapa parut', category:'🍡 Jajanan' },
+
+  // Negara
+  { word:'BRAZIL', hint:'Negara terluas di Amerika Selatan, juara Piala Dunia 5 kali', category:'🌎 Negara' },
+  { word:'ETHIOPIA', hint:'Negara tertua di Afrika, tempat lahir kopi & peradaban Aksum', category:'🌍 Negara' },
+  { word:'NORWEGIA', hint:'Negara Skandinavia penghasil minyak, terkenal aurora borealis', category:'🌍 Negara' },
+  { word:'AUSTRALIA', hint:'Benua sekaligus negara, rumah kanguru & koala', category:'🌏 Negara' },
+  { word:'ARGENTINA', hint:'Negara Amerika Selatan, rumah Lionel Messi & tango', category:'🌎 Negara' },
+  { word:'KAMBOJA', hint:'Negara Asia Tenggara dengan kuil Angkor Wat', category:'🌏 Negara' },
+
+  // Profesi & Umum
+  { word:'ASTRONOT', hint:'Orang yang terlatih untuk perjalanan luar angkasa', category:'🚀 Profesi' },
+  { word:'ARKEOLOG', hint:'Ilmuwan yang menggali sisa-sisa peradaban masa lampau', category:'🔭 Profesi' },
+  { word:'KARDIOLOG', hint:'Dokter spesialis penyakit jantung dan pembuluh darah', category:'👨‍⚕️ Profesi' },
+  { word:'DIPLOMAT', hint:'Wakil negara yang bertugas menjaga hubungan antar bangsa', category:'🤝 Profesi' },
+  { word:'GEOLOGI', hint:'Ilmu yang mempelajari struktur dan sejarah bumi', category:'🔬 Ilmu' },
+  { word:'EKOLOGI', hint:'Ilmu yang mempelajari hubungan makhluk hidup dengan lingkungannya', category:'🌿 Ilmu' },
+  { word:'NEUROLOGI', hint:'Cabang kedokteran yang mempelajari sistem saraf', category:'🧠 Ilmu' },
+
+  // Alam & Geografi
+  { word:'TSUNAMI', hint:'Gelombang laut raksasa akibat gempa bawah laut', category:'🌊 Alam' },
+  { word:'TORNADO', hint:'Pusaran angin kencang berbentuk corong menyentuh tanah', category:'🌪️ Alam' },
+  { word:'GUNUNG BERAPI', hint:'Gunung yang dapat meletus dan mengeluarkan lava panas', category:'🌋 Alam' },
+  { word:'AURORA', hint:'Fenomena cahaya warna-warni di langit kutub utara/selatan', category:'✨ Alam' },
+  { word:'GLETSER', hint:'Massa es raksasa yang bergerak perlahan di pegunungan', category:'🏔️ Alam' },
+  { word:'SAVANA', hint:'Padang rumput tropis dengan pohon tersebar, habitat hewan Afrika', category:'🌿 Alam' },
+
+  // Olahraga & Seni
+  { word:'BADMINTON', hint:'Olahraga raket dengan kok bulu, Indonesia juara dunia berkali-kali', category:'🏸 Olahraga' },
+  { word:'ANGKLUNG', hint:'Alat musik bambu khas Sunda, warisan budaya UNESCO', category:'🎵 Seni' },
+  { word:'BATIK', hint:'Kain bermotif khas Indonesia, diakui UNESCO sebagai warisan dunia', category:'🎨 Budaya' },
+  { word:'GAMELAN', hint:'Orkestra tradisional Jawa & Bali menggunakan instrumen perkusi logam', category:'🎶 Seni' },
+];
+
+const pickQuestion = (usedIndices) => {
+  const available = WORD_BANK.map((_,i) => i).filter(i => !usedIndices.has(i));
+  if (available.length === 0) return Math.floor(Math.random() * WORD_BANK.length);
+  return available[Math.floor(Math.random() * available.length)];
+};
+
+// Reveal partial letters as clue (show 1 char every 3 seconds)
+const getRevealedWord = (word, revealCount) => {
+  // Always reveal last char, then reveal from random positions
+  const chars = word.split('');
+  const revealed = new Array(chars.length).fill('_');
+  // Fixed positions to reveal progressively
+  const positions = [Math.floor(chars.length/2), 0, chars.length-1, Math.floor(chars.length/3)];
+  for (let i = 0; i < Math.min(revealCount, positions.length); i++) {
+    if (positions[i] !== undefined) revealed[positions[i]] = chars[positions[i]];
+  }
+  return revealed;
+};
+
+const MACHINES = [
+  { id:'VM-01', name:'HEALTHYFUN #01', loc:'Lobby Gedung A', online:true, temp:6.2, humidity:72, voltage:220, ping:'20.40.31' },
+  { id:'VM-02', name:'HEALTHYFUN #02', loc:'Kantin Lt. 2', online:true, temp:6.1, humidity:68, voltage:220, ping:'20.40.31' },
+  { id:'VM-03', name:'HEALTHYFUN #03', loc:'Lab Komputer', online:false, temp:0, humidity:0, voltage:0, ping:'20.28.11' },
+];
+
+const TRANSACTIONS = [
+  { id:'TRX-1041', time:'09:12', product:'Jus Apel Segar', total:12000, method:'QRIS', coupon:'-' },
+  { id:'TRX-1042', time:'09:34', product:'Granola Bar', total:8000, method:'QRIS', coupon:'GAME10' },
+  { id:'TRX-1043', time:'10:05', product:'Air Kelapa', total:13000, method:'QRIS', coupon:'-' },
+  { id:'TRX-1044', time:'10:48', product:'Smoothie Hijau', total:15000, method:'QRIS', coupon:'-' },
+  { id:'TRX-1045', time:'11:21', product:'Apel Potong', total:9000, method:'QRIS', coupon:'GAME10' },
+  { id:'TRX-1046', time:'11:55', product:'Edamame', total:10000, method:'QRIS', coupon:'-' },
+  { id:'TRX-1047', time:'12:30', product:'Anggur Hijau', total:13000, method:'QRIS', coupon:'-' },
+  { id:'TRX-1048', time:'13:15', product:'Sandwich Gandum Ayam', total:22000, method:'QRIS', coupon:'-' },
+  { id:'TRX-1049', time:'14:02', product:'Oatmeal Instan Cup', total:15000, method:'QRIS', coupon:'GAME10' },
+  { id:'TRX-1050', time:'14:48', product:'Teh Hijau Dingin', total:12000, method:'QRIS', coupon:'-' },
+];
+
+const TX_CHART = [
+  {day:'Sen', val:28},{day:'Sel', val:31},{day:'Rab', val:29},{day:'Kam', val:34},{day:'Jum', val:40},{day:'Sab', val:48},{day:'Min', val:35},
+];
+
+// ============================================================
+// APP CONTEXT
+// ============================================================
+const AppCtx = createContext(null);
+
+function AppProvider({ children }) {
+  const [products, setProducts] = useState(PRODUCTS);
+  const [coupon, setCoupon] = useState(null);
+  const [role, setRole] = useState('admin');
+  const [page, setPage] = useState('home');
+  const [toasts, setToasts] = useState([]);
+
+  const decrementStock = (id, qty) => {
+    setProducts(prev => prev.map(p => p.id === id ? {...p, stock: Math.max(0, p.stock - qty)} : p));
+  };
+  const consumeCoupon = () => setCoupon(null);
+  const addToast = (msg, type='success') => {
+    const id = Date.now();
+    setToasts(prev => [...prev, {id, msg, type}]);
+    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 4000);
+  };
+
+  return React.createElement(AppCtx.Provider, {
+    value: { products, decrementStock, coupon, setCoupon, consumeCoupon, role, setRole, page, setPage, toasts, addToast }
+  }, children);
+}
+
+const useApp = () => useContext(AppCtx);
+
+// ============================================================
+// ICONS (inline SVG via emoji + lucide-like SVG)
+// ============================================================
+const Icon = ({ name, size=18, color='currentColor', style={} }) => {
+  const paths = {
+    home: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10',
+    shopping: 'M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z M3 6h18 M16 10a4 4 0 0 1-8 0',
+    gamepad: 'M6 12h4m-2-2v4 M17 12h.01 M15 12h.01 M21 6H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z',
+    dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',
+    concept: 'M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5',
+    leaf: 'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12',
+    heart: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z',
+    check: 'M20 6L9 17l-5-5',
+    x: 'M18 6 6 18 M6 6l12 12',
+    plus: 'M12 5v14M5 12h14',
+    minus: 'M5 12h14',
+    trash: 'M3 6h18 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2',
+    qr: 'M3 3h7v7H3z M3 14h7v7H3z M14 3h7v7h-7z M14 17h3v3h-3z M17 14h3M14 14h.01',
+    bot: 'M12 8V4H8 M8 4h8 M8 4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V8a4 4 0 0 0-4-4 M9 12h.01 M15 12h.01 M9 16s1 1 3 1 3-1 3-1',
+    bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0',
+    settings: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+    cpu: 'M9 3H7a2 2 0 0 0-2 2v2m4-4h6m-6 0v2M15 3h2a2 2 0 0 1 2 2v2m-4-4v2 M3 9v2m0 4v2 M21 9v2m0 4v2 M9 21h2m4 0h2 M9 19v2m6-2v2 M5 15H3m0-6h2 M21 9h-2m2 6h-2 M9 5H7m2 0V3m6 2h2m-2 0V3 M9 9h6v6H9z',
+    package: 'M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12',
+    receipt: 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1zM9 7h6M9 11h6M9 15h4',
+    wifi: 'M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01',
+    wifoff: 'M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01',
+    star: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z',
+    arrow: 'M5 12h14M12 5l7 7-7 7',
+    refresh: 'M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15',
+    trophy: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17a2 2 0 0 1-2 2h-.28a2 2 0 0 0-1.4.59l-.82.83A2 2 0 0 1 4.09 21H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-.09a2 2 0 0 1-1.41-.59l-.82-.83A2 2 0 0 0 16.28 19H16a2 2 0 0 1-2-2v-2.34 M14 14.66V17 M12 4v4',
+    sparkles: 'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z',
+  };
+  const d = paths[name] || paths.star;
+  return React.createElement('svg', {
+    xmlns:'http://www.w3.org/2000/svg', width:size, height:size, viewBox:'0 0 24 24',
+    fill:'none', stroke:color, strokeWidth:1.8, strokeLinecap:'round', strokeLinejoin:'round', style
+  }, ...d.split('M').filter(Boolean).map((seg,i) =>
+    React.createElement('path', {key:i, d:'M'+seg})
+  ));
+};
+
+// ============================================================
+// LOGO + TOPBAR
+// ============================================================
+function Logo() {
+  const { setPage } = useApp();
+  return React.createElement('a', {
+    className:'logo-wrap', href:'#', onClick:(e)=>{e.preventDefault();setPage('home');}
+  },
+    React.createElement('div', {className:'logo-mark'},
+      React.createElement('svg', {xmlns:'http://www.w3.org/2000/svg',width:22,height:22,viewBox:'0 0 24 24',fill:'none',stroke:'#fff',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},
+        React.createElement('path',{d:'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z'}),
+        React.createElement('path',{d:'M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'})
+      )
+    ),
+    React.createElement('span', {className:'logo-text'},
+      'HEALTHY', React.createElement('span',null,'FUN')
+    )
+  );
+}
+
+function TopBar() {
+  const { page, setPage, role, setRole } = useApp();
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const navs = [
+    { key:'home', label:'Home', icon:'home' },
+    { key:'vending', label:'Vending', icon:'shopping' },
+    { key:'game', label:'Game', icon:'gamepad' },
+    { key:'admin', label:'Dashboard', icon:'dashboard' },
+    { key:'konsep', label:'Konsep', icon:'concept' },
+  ];
+  const navigate = (key) => { setPage(key); setMobileOpen(false); };
+  return React.createElement(React.Fragment, null,
+    React.createElement('nav', {className:'topbar'},
+      React.createElement(Logo),
+      React.createElement('div', {className:'topbar-nav'},
+        navs.map(n =>
+          React.createElement('button', {
+            key:n.key,
+            className:'nav-link' + (page===n.key?' active':''),
+            onClick:()=>setPage(n.key)
+          }, n.label)
+        )
+      ),
+      page==='admin'
+        ? React.createElement('div', {className:'role-toggle'},
+            React.createElement('button', {className:'role-btn '+(role==='admin'?'active':'inactive'), onClick:()=>setRole('admin')},
+              React.createElement(Icon,{name:'settings',size:14,style:{marginRight:4}}), 'Admin'
+            ),
+            React.createElement('button', {className:'role-btn '+(role==='operator'?'active':'inactive'), onClick:()=>setRole('operator')},
+              React.createElement(Icon,{name:'cpu',size:14,style:{marginRight:4}}), 'Operator'
+            )
+          )
+        : React.createElement('button', {className:'btn-cta', onClick:()=>setPage('vending')}, 'Mulai Belanja'),
+      React.createElement('button', {className:'mobile-menu-btn', onClick:()=>setMobileOpen(true), 'aria-label':'Buka menu'},
+        React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'var(--primary-deep)',strokeWidth:2,strokeLinecap:'round'},
+          React.createElement('line',{x1:3,y1:6,x2:21,y2:6}),
+          React.createElement('line',{x1:3,y1:12,x2:21,y2:12}),
+          React.createElement('line',{x1:3,y1:18,x2:21,y2:18})
+        )
+      )
+    ),
+    mobileOpen && React.createElement('div', {className:'mobile-drawer', style:{display:'flex'}},
+      React.createElement('div', {className:'mobile-drawer-backdrop', onClick:()=>setMobileOpen(false)}),
+      React.createElement('div', {className:'mobile-drawer-panel'},
+        React.createElement('div', {className:'mobile-drawer-header'},
+          React.createElement('span', {className:'mobile-drawer-title'}, 'Menu'),
+          React.createElement('button', {className:'mobile-close-btn', onClick:()=>setMobileOpen(false)},
+            React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round'},
+              React.createElement('line',{x1:18,y1:6,x2:6,y2:18}),
+              React.createElement('line',{x1:6,y1:6,x2:18,y2:18})
+            )
+          )
+        ),
+        navs.map(n =>
+          React.createElement('button', {
+            key:n.key,
+            className:'mobile-nav-link' + (page===n.key?' active':''),
+            onClick:()=>navigate(n.key)
+          },
+            React.createElement(Icon,{name:n.icon,size:18,color:page===n.key?'var(--primary)':'var(--muted-fg)'}),
+            n.label
+          )
+        ),
+        React.createElement('div', {className:'mobile-cta-wrap'},
+          React.createElement('button', {className:'mobile-cta-btn', onClick:()=>navigate('vending')},
+            '🛒 Mulai Belanja'
+          )
+        )
+      )
+    )
+  );
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function ToastContainer() {
+  const { toasts } = useApp();
+  return React.createElement('div', {className:'toast-container'},
+    toasts.map(t =>
+      React.createElement('div', {key:t.id, className:'toast toast-'+(t.type||'success')},
+        t.type==='success'
+          ? React.createElement(Icon,{name:'check',size:16,color:'var(--success)'})
+          : React.createElement(Icon,{name:'x',size:16,color:'var(--destructive)'}),
+        t.msg
+      )
+    )
+  );
+}
+
+// ============================================================
+// FORMAT RUPIAH
+// ============================================================
+const fmt = (n) => 'Rp'+n.toLocaleString('id-ID');
+
+// ============================================================
+// LANDING PAGE
+// ============================================================
+function HomePage() {
+  const { setPage } = useApp();
+  return React.createElement('div', {className:'page-wrap'},
+    // HERO
+    React.createElement('section', {className:'hero'},
+      React.createElement('div', {className:'hero-bg'}),
+      React.createElement('div', {className:'hero-overlay'}),
+      React.createElement('div', {className:'hero-content animate-fade-up'},
+        React.createElement('div', {className:'hero-pill'},
+          React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:13,height:13,viewBox:'0 0 24 24',fill:'none',stroke:'var(--primary)',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},
+            React.createElement('path',{d:'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'})
+          ),
+          'Smart Vending · IoT · Gamifikasi'
+        ),
+        React.createElement('h1', {className:'hero-title'},
+          'Main, Menang, ',
+          React.createElement('br'),
+          React.createElement('span',null,'Menikmati.')
+        ),
+        React.createElement('p', {className:'hero-sub'},
+          'HEALTHYFUN adalah vending machine pintar berbasis IoT yang mengubah cara kamu memilih cemilan sehat - main game Tebak Kata seru, menangkan diskon, lalu nikmati produk bergizi pilihan.'
+        ),
+        React.createElement('div', {className:'hero-btns'},
+          React.createElement('button', {className:'btn-hero-primary', onClick:()=>setPage('vending')},
+            React.createElement(Icon,{name:'shopping',size:18}), 'Mulai Belanja'
+          ),
+          React.createElement('button', {className:'btn-hero-outline', onClick:()=>setPage('game')},
+            React.createElement(Icon,{name:'gamepad',size:18}), 'Main Game & Dapat Diskon'
+          )
+        ),
+        React.createElement('div', {className:'hero-stats'},
+          React.createElement('div', {className:'stat-item'}, React.createElement('strong',null,'120+'), ' produk sehat'),
+          React.createElement('span', {className:'stat-sep'}, '|'),
+          React.createElement('div', {className:'stat-item'}, React.createElement('strong',null,'3'), ' mesin aktif IoT'),
+          React.createElement('span', {className:'stat-sep'}, '|'),
+          React.createElement('div', {className:'stat-item'}, React.createElement('strong',null,'4.9'), React.createElement(Icon,{name:'star',size:12,color:'var(--warning)',style:{verticalAlign:'middle'}}), ' kepuasan')
+        )
+      )
+    ),
+
+    // WHY
+    React.createElement('section', {className:'section', style:{maxWidth:1100,margin:'0 auto'}},
+      React.createElement('div', {className:'section-center'},
+        React.createElement('p', {className:'section-label'}, 'Keunggulan'),
+        React.createElement('h2', {className:'section-title'}, 'Kenapa HEALTHYFUN?'),
+        React.createElement('p', {className:'section-sub'}, 'Tiga alasan kenapa belanja sehat jadi lebih menyenangkan.')
+      ),
+      React.createElement('div', {className:'feature-grid'},
+        [
+          {
+            iconPath: 'M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14a8 8 0 0 1-6.29-3.03C7.01 15.36 9.37 14 12 14s4.99 1.36 6.29 3.47A8 8 0 0 1 12 20z',
+            iconPaths: null,
+            svgIcon: React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:22,height:22,viewBox:'0 0 24 24',fill:'none',stroke:'var(--primary)',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},
+              React.createElement('path',{d:'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z'}),
+              React.createElement('path',{d:'M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'})
+            ),
+            title:'Produk Sehat',
+            desc:'Kurasi minuman, snack, dan buah dengan info gizi transparan.'
+          },
+          {
+            svgIcon: React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:22,height:22,viewBox:'0 0 24 24',fill:'none',stroke:'var(--primary)',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},
+              React.createElement('rect',{x:2,y:3,width:20,height:14,rx:3}),
+              React.createElement('path',{d:'M8 21h8M12 17v4'}),
+              React.createElement('path',{d:'M7 10.5h2l1.5-3 2 5 1.5-2H17'})
+            ),
+            title:'Bayar QRIS',
+            desc:'Cukup scan, pembayaran instan terhubung ke semua e-wallet.'
+          },
+          {
+            svgIcon: React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:22,height:22,viewBox:'0 0 24 24',fill:'none',stroke:'var(--primary)',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},
+              React.createElement('path',{d:'M6 9H4.5a2.5 2.5 0 0 1 0-5H6'}),
+              React.createElement('path',{d:'M18 9h1.5a2.5 2.5 0 0 0 0-5H18'}),
+              React.createElement('path',{d:'M4 22h16'}),
+              React.createElement('path',{d:'M10 14.66V17a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4h14v13a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-2.34'}),
+              React.createElement('path',{d:'M14 14.66V17'})
+            ),
+            title:'Main & Dapat Diskon',
+            desc:'Menang game Tebak Kata, dapatkan kupon diskon real-time.'
+          },
+        ].map(f =>
+          React.createElement('div', {key:f.title, className:'feature-card'},
+            React.createElement('div', {className:'feat-icon'}, f.svgIcon),
+            React.createElement('h3', {className:'feat-title'}, f.title),
+            React.createElement('p', {className:'feat-desc'}, f.desc)
+          )
+        )
+      )
+    ),
+
+    // HOW
+    React.createElement('section', {className:'how-section'},
+      React.createElement('div', {className:'section-center', style:{marginBottom:'3rem'}},
+        React.createElement('p', {className:'section-label'}, 'Cara Kerja'),
+        React.createElement('h2', {className:'section-title'}, 'Cara Kerjanya'),
+      ),
+      React.createElement('div', {className:'steps-grid', style:{maxWidth:1100,margin:'0 auto 2.5rem'}},
+        [
+          { num:'01', title:'Pilih Mode', desc:'Langsung beli atau main dulu untuk dapat diskon.' },
+          { num:'02', title:'Mainkan Tebak Kata', desc:'3 soal dengan hint & clue. Tebak 2 benar untuk dapat kupon diskon 5 menit.' },
+          { num:'03', title:'Bayar & Ambil', desc:'Scan QRIS, robot picker akan mengambilkan pesananmu.' },
+        ].map(s =>
+          React.createElement('div', {key:s.num, className:'step-item'},
+            React.createElement('div', {className:'step-num'}, s.num),
+            React.createElement('h3', {className:'step-title'}, s.title),
+            React.createElement('p', {className:'step-desc'}, s.desc)
+          )
+        )
+      ),
+      React.createElement('div', {style:{textAlign:'center'}},
+        React.createElement('button', {className:'btn-start', onClick:()=>setPage('vending')},
+          'Mulai sekarang', React.createElement(Icon,{name:'arrow',size:18})
+        )
+      )
+    ),
+
+    // FOOTER
+    React.createElement('footer', null,
+      React.createElement(Logo),
+      React.createElement('span', {className:'footer-copy'}, '© 2026 HEALTHYFUN - Smart Vending IoT.'),
+      React.createElement('div', {className:'footer-links'},
+        React.createElement('a', {href:'#', onClick:(e)=>{e.preventDefault();setPage('konsep');}}, 'Konsep Sistem'),
+        React.createElement('a', {href:'#', onClick:(e)=>{e.preventDefault();setPage('admin');}}, 'Dashboard')
+      )
+    )
+  );
+}
+
+// ============================================================
+// VENDING PAGE
+// ============================================================
+function VendingPage() {
+  const { products, decrementStock, coupon, consumeCoupon, setPage, addToast } = useApp();
+  const [filter, setFilter] = useState('Semua');
+  const [cart, setCart] = useState({});
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [showQris, setShowQris] = useState(false);
+  const [showRobot, setShowRobot] = useState(false);
+  const [couponTimer, setCouponTimer] = useState(null);
+  const [robotMsg, setRobotMsg] = useState('Robot picker bekerja...');
+
+  useEffect(() => {
+    if (!coupon) { setCouponTimer(null); return; }
+    const tick = () => {
+      const rem = Math.max(0, coupon.expiresAt - Date.now());
+      if (rem === 0) consumeCoupon();
+      const m = Math.floor(rem/60000);
+      const s = Math.floor((rem%60000)/1000);
+      setCouponTimer(`${m}:${String(s).padStart(2,'0')}`);
+    };
+    tick();
+    const iv = setInterval(tick, 1000);
+    return () => clearInterval(iv);
+  }, [coupon]);
+
+  const filtered = filter === 'Semua' ? products : products.filter(p => p.category === filter);
+
+  const addCart = (p) => {
+    setCart(prev => ({ ...prev, [p.id]: { ...p, qty: (prev[p.id]?.qty || 0) + 1 } }));
+    setSelectedProduct(null);
+  };
+
+  const updateQty = (id, delta) => {
+    setCart(prev => {
+      const qty = (prev[id]?.qty || 0) + delta;
+      if (qty <= 0) { const n = {...prev}; delete n[id]; return n; }
+      return { ...prev, [id]: { ...prev[id], qty } };
+    });
+  };
+
+  const cartItems = Object.values(cart);
+  const subtotal = cartItems.reduce((s,i) => s + i.price * i.qty, 0);
+  const discount = coupon && subtotal > 0
+    ? (coupon.type === 'percent' ? Math.round(subtotal * coupon.value/100) : coupon.value)
+    : 0;
+  const total = subtotal - discount;
+
+  const handlePay = () => {
+    if (cartItems.length === 0) return;
+    setShowQris(true);
+  };
+
+  const simulatePay = () => {
+    setShowQris(false);
+    setShowRobot(true);
+    setRobotMsg('Robot picker bekerja...');
+    setTimeout(() => setRobotMsg('Sedang mengambil pesananmu...'), 1100);
+    setTimeout(() => {
+      cartItems.forEach(i => decrementStock(i.id, i.qty));
+      if (coupon) consumeCoupon();
+      setCart({});
+      setShowRobot(false);
+      addToast('Pesanan berhasil! Robot picker telah mengambil produkmu 🎉', 'success');
+    }, 2200);
+  };
+
+  // QR code generator
+  const QrCode = ({ total }) => {
+    const cells = [];
+    for (let i = 0; i < 121; i++) {
+      const v = Math.abs(Math.sin(i * 12.9898 + total) * 43758.5453 % 1);
+      cells.push(React.createElement('div', {
+        key:i, className:'qr-cell',
+        style:{ background: v > 0.5 ? 'var(--primary-deep)' : 'transparent' }
+      }));
+    }
+    return React.createElement('div', {className:'qr-grid'}, ...cells);
+  };
+
+  return React.createElement('div', {className:'page-wrap vending-page'},
+    React.createElement('div', {className:'vending-header'},
+      React.createElement('div', null,
+        React.createElement('p', {className:'vending-sub'}, 'HEALTHYFUN #01 · Lobby Gedung A'),
+        React.createElement('h1', {className:'vending-title'}, 'Pilih produk sehatmu')
+      ),
+      React.createElement('button', {className:'btn-game-link', onClick:()=>setPage('game')},
+        React.createElement(Icon,{name:'sparkles',size:16}), 'Main game dulu untuk diskon'
+      )
+    ),
+
+    React.createElement('div', {className:'filter-chips'},
+      ['Semua','Snack Sehat','Minuman'].map(f =>
+        React.createElement('button', {
+          key:f, className:'chip '+(filter===f?'chip-active':'chip-inactive'),
+          onClick:()=>setFilter(f)
+        }, f)
+      )
+    ),
+
+    React.createElement('div', {className:'vending-layout'},
+      // Product grid
+      React.createElement('div', {className:'product-grid'},
+        filtered.map(p => {
+          const low = p.stock > 0 && p.stock <= 3;
+          const out = p.stock === 0;
+          return React.createElement('div', {
+            key:p.id,
+            className:'product-card' + (out?' out-of-stock':''),
+            onClick:() => !out && setSelectedProduct(p)
+          },
+            React.createElement('div', {className:'product-img-wrap'},
+              React.createElement('img', {src:p.image, alt:p.name, loading:'lazy'}),
+              low && !out && React.createElement('div', {className:'badge-sisa'}, 'Sisa '+p.stock),
+              out && React.createElement('div', {className:'badge-habis'}, 'Habis')
+            ),
+            React.createElement('div', {className:'product-info'},
+              React.createElement('div', {className:'product-name'}, p.name),
+              React.createElement('div', {className:'product-price-row'},
+                React.createElement('span', {className:'product-price'}, fmt(p.price)),
+                React.createElement('span', {className:'product-kcal'}, p.nutrition.kcal+' kcal')
+              )
+            )
+          );
+        })
+      ),
+
+      // Cart
+      React.createElement('div', {className:'cart-sidebar'},
+        React.createElement('div', {className:'cart-header'},
+          React.createElement('div', {className:'cart-title'},
+            React.createElement(Icon,{name:'shopping',size:16}), 'Keranjang'
+          ),
+          React.createElement('span', {className:'cart-badge'}, cartItems.reduce((s,i)=>s+i.qty,0)+' item')
+        ),
+
+        cartItems.length === 0
+          ? React.createElement('div', {className:'cart-empty'}, 'Belum ada produk dipilih.')
+          : React.createElement('div', {className:'cart-items'},
+              cartItems.map(item =>
+                React.createElement('div', {key:item.id, className:'cart-item'},
+                  React.createElement('span', {className:'cart-item-emoji'}, item.emoji),
+                  React.createElement('div', {className:'cart-item-info'},
+                    React.createElement('div', {className:'cart-item-name'}, item.name),
+                    React.createElement('div', {className:'cart-item-price'}, fmt(item.price * item.qty))
+                  ),
+                  React.createElement('div', {className:'stepper'},
+                    React.createElement('button', {className:'stepper-btn', onClick:()=>updateQty(item.id,-1)}, '−'),
+                    React.createElement('span', {className:'stepper-qty'}, item.qty),
+                    React.createElement('button', {className:'stepper-btn', onClick:()=>updateQty(item.id,1)}, '+')
+                  ),
+                  React.createElement('button', {className:'del-btn', onClick:()=>updateQty(item.id,-999)},
+                    React.createElement(Icon,{name:'trash',size:14})
+                  )
+                )
+              )
+            ),
+
+        coupon && couponTimer && React.createElement('div', {className:'coupon-banner'},
+          React.createElement('div', {className:'coupon-text'}, '🎉 Kupon '+coupon.code+' aktif'),
+          React.createElement('div', {className:'coupon-timer'}, '⏱ '+couponTimer)
+        ),
+
+        React.createElement('hr', {className:'cart-divider'}),
+        React.createElement('div', {className:'cart-row'},
+          React.createElement('span',null,'Subtotal'), React.createElement('span',null,fmt(subtotal))
+        ),
+        discount > 0 && React.createElement('div', {className:'cart-row', style:{color:'var(--success)'}},
+          React.createElement('span',null,'Diskon kupon'), React.createElement('span',null,'-'+fmt(discount))
+        ),
+        React.createElement('div', {className:'cart-row total'},
+          React.createElement('span',null,'Total'), React.createElement('span',null,fmt(total))
+        ),
+        React.createElement('button', {className:'btn-pay', disabled:cartItems.length===0, onClick:handlePay},
+          React.createElement(Icon,{name:'qr',size:18}), 'Bayar dengan QRIS'
+        )
+      )
+    ),
+
+    // Product Modal
+    selectedProduct && React.createElement('div', {className:'modal-overlay', onClick:()=>setSelectedProduct(null)},
+      React.createElement('div', {className:'modal-box animate-scale-in', onClick:e=>e.stopPropagation()},
+        React.createElement('div', {style:{position:'relative'}},
+          React.createElement('img', {className:'modal-product-img', src:selectedProduct.image, alt:selectedProduct.name}),
+          React.createElement('button', {className:'modal-close', onClick:()=>setSelectedProduct(null)}, '✕')
+        ),
+        React.createElement('div', {className:'modal-body'},
+          React.createElement('div', {className:'modal-cat-badge'}, selectedProduct.category),
+          React.createElement('div', {style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}},
+            React.createElement('div',null,
+              React.createElement('h2', {className:'modal-name'}, selectedProduct.name),
+              React.createElement('p', {className:'modal-tagline'}, selectedProduct.tagline)
+            ),
+            React.createElement('span', {className:'modal-price'}, fmt(selectedProduct.price))
+          ),
+
+          React.createElement('div', {className:'nutri-grid'},
+            [
+              { val:selectedProduct.nutrition.kcal, unit:'kcal', label:'Kalori' },
+              { val:selectedProduct.nutrition.protein+'g', unit:'protein', label:'Protein' },
+              { val:selectedProduct.nutrition.sugar+'g', unit:'gula', label:'Gula' },
+            ].map(n =>
+              React.createElement('div', {key:n.label, className:'nutri-pill'},
+                React.createElement('div', {className:'nutri-val'}, n.val),
+                React.createElement('div', {className:'nutri-label'}, n.label)
+              )
+            )
+          ),
+
+          React.createElement('div', {className:'modal-section'},
+            React.createElement('div', {className:'modal-section-title'},
+              React.createElement(Icon,{name:'leaf',size:14,color:'var(--primary)'}), 'Manfaat'
+            ),
+            selectedProduct.benefits.map(b =>
+              React.createElement('div', {key:b, className:'benefit-item'},
+                React.createElement(Icon,{name:'check',size:14,color:'var(--success)'}), b
+              )
+            )
+          ),
+
+          React.createElement('div', {className:'modal-section'},
+            React.createElement('div', {className:'modal-section-title'},
+              React.createElement(Icon,{name:'heart',size:14,color:'var(--primary)'}), 'Baik untuk'
+            ),
+            React.createElement('div', {className:'good-for-chips'},
+              selectedProduct.goodFor.map(g =>
+                React.createElement('span', {key:g, className:'gf-chip'}, g)
+              )
+            )
+          ),
+
+          React.createElement('button', {
+            className:'btn-add-cart',
+            disabled: selectedProduct.stock === 0,
+            onClick: () => addCart(selectedProduct)
+          }, '+ Tambah ke Keranjang')
+        )
+      )
+    ),
+
+    // QRIS Modal
+    showQris && React.createElement('div', {className:'modal-overlay', onClick:()=>setShowQris(false)},
+      React.createElement('div', {className:'modal-box animate-scale-in', style:{padding:'2rem'}, onClick:e=>e.stopPropagation()},
+        React.createElement('h2', {className:'qris-title'}, 'Pembayaran QRIS'),
+        React.createElement('p', {className:'qris-sub'}, 'Scan QR code dengan e-wallet apapun'),
+        React.createElement(QrCode, {total}),
+        React.createElement('div', {className:'qris-total'}, fmt(total)),
+        React.createElement('button', {className:'btn-sim-pay', onClick:simulatePay},
+          '✓ Simulasi Bayar Berhasil'
+        )
+      )
+    ),
+
+    // Robot modal
+    showRobot && React.createElement('div', {className:'modal-overlay'},
+      React.createElement('div', {className:'modal-box', style:{maxWidth:320}},
+        React.createElement('div', {className:'robot-wrap'},
+          React.createElement('div', {className:'robot-icon animate-pulse-soft'},
+            React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:36,height:36,viewBox:'0 0 24 24',fill:'none',stroke:'#fff',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},
+              React.createElement('path',{d:'M12 8V4H8'}),
+              React.createElement('path',{d:'M8 4h8'}),
+              React.createElement('path',{d:'M8 4a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V8a4 4 0 0 0-4-4'}),
+              React.createElement('circle',{cx:9,cy:12,r:.5,fill:'#fff'}),
+              React.createElement('circle',{cx:15,cy:12,r:.5,fill:'#fff'}),
+              React.createElement('path',{d:'M9 16s1 1 3 1 3-1 3-1'})
+            )
+          ),
+          React.createElement('p', {className:'robot-text'}, robotMsg)
+        )
+      )
+    )
+  );
+}
+
+// ============================================================
+// GAME PAGE — TEBAK KATA
+// ============================================================
+function GamePage() {
+  const { setCoupon, setPage } = useApp();
+  const TOTAL_ROUNDS = 3;
+  const TIME_LIMIT = 20;
+
+  const [gameState, setGameState] = useState('playing');
+  const [round, setRound] = useState(1);
+  const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(TIME_LIMIT);
+  const [input, setInput] = useState('');
+  const [feedback, setFeedback] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [usedIndices, setUsedIndices] = useState(new Set());
+  const [qIndex, setQIndex] = useState(() => pickQuestion(new Set()));
+  const [revealCount, setRevealCount] = useState(0);
+  const timerRef = useRef(null);
+  const revealRef = useRef(null);
+  const inputRef = useRef(null);
+
+  const question = WORD_BANK[qIndex];
+
+  const startRound = (idx, used) => {
+    clearInterval(timerRef.current);
+    clearInterval(revealRef.current);
+    setTimeLeft(TIME_LIMIT);
+    setRevealCount(0);
+    setInput('');
+    setFeedback(null);
+
+    timerRef.current = setInterval(() => {
+      setTimeLeft(prev => {
+        if (prev <= 1) {
+          clearInterval(timerRef.current);
+          clearInterval(revealRef.current);
+          processRound(false, '', 'Waktu habis! ⏰');
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    // Reveal a letter every 5 seconds
+    revealRef.current = setInterval(() => {
+      setRevealCount(prev => prev + 1);
+    }, 5000);
+  };
+
+  useEffect(() => {
+    startRound(qIndex, usedIndices);
+    return () => { clearInterval(timerRef.current); clearInterval(revealRef.current); };
+  }, [round]);
+
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.focus();
+  }, [round, gameState]);
+
+  const processRound = (correct, answer, msg) => {
+    clearInterval(timerRef.current);
+    clearInterval(revealRef.current);
+    const newHistory = [...history, { word: question.word, answer, correct, msg, category: question.category }];
+    setHistory(newHistory);
+    setFeedback({ correct, msg });
+    if (correct) setScore(s => s + 1);
+
+    setTimeout(() => {
+      setFeedback(null);
+      if (round >= TOTAL_ROUNDS) {
+        setGameState('result');
+      } else {
+        const newUsed = new Set([...usedIndices, qIndex]);
+        setUsedIndices(newUsed);
+        const nextIdx = pickQuestion(newUsed);
+        setQIndex(nextIdx);
+        setRound(r => r + 1);
+      }
+    }, 1200);
+  };
+
+  const handleSubmit = () => {
+    const w = input.trim().toUpperCase().replace(/\s+/g,' ');
+    if (!w) return;
+    if (w === question.word) {
+      processRound(true, w, '✓ Benar! +1 poin 🎉');
+    } else {
+      processRound(false, w, `✗ Salah. Jawabannya: ${question.word}`);
+    }
+  };
+
+  const handleKey = (e) => { if (e.key === 'Enter') handleSubmit(); };
+
+  const handlePlayAgain = () => {
+    const newUsed = new Set();
+    const firstIdx = pickQuestion(newUsed);
+    setGameState('playing');
+    setRound(1);
+    setScore(0);
+    setHistory([]);
+    setUsedIndices(newUsed);
+    setQIndex(firstIdx);
+    setFeedback(null);
+    setInput('');
+    startRound(firstIdx, newUsed);
+  };
+
+  const handleUseCoupon = () => {
+    setCoupon({ code:'GAME10', type:'percent', value:10, expiresAt:Date.now()+5*60*1000, used:false });
+    setPage('vending');
+  };
+
+  const won = score >= 2;
+
+  // Timer ring
+  const rRing = 16;
+  const circ = 2 * Math.PI * rRing;
+  const dash = circ * (timeLeft / TIME_LIMIT);
+  const isRed = timeLeft <= 5;
+
+  // Revealed word display
+  const revealed = getRevealedWord(question.word, revealCount);
+  const wordLen = question.word.replace(/ /g, '').length;
+
+  return React.createElement('div', {className:'page-wrap game-page'},
+    React.createElement('div', {className:'game-card'},
+
+      // PLAYING STATE
+      gameState === 'playing' && React.createElement(React.Fragment, null,
+
+        // Header
+        React.createElement('div', {className:'game-status'},
+          React.createElement('div', {className:'game-chips'},
+            React.createElement('div', {className:'game-chip'}, `Ronde ${round}/${TOTAL_ROUNDS}`),
+            React.createElement('div', {className:'game-chip'},
+              React.createElement(Icon,{name:'trophy',size:13}), ` Skor ${score}`
+            ),
+            React.createElement('div', {className:'game-chip', style:{background:'var(--secondary)',color:'var(--primary-deep)',fontSize:'.75rem'}},
+              question.category
+            )
+          ),
+          React.createElement('div', {className:'timer-ring'+(isRed?' timer-danger':'')},
+            React.createElement('svg', {className:'timer-svg', viewBox:'0 0 44 44', xmlns:'http://www.w3.org/2000/svg'},
+              React.createElement('circle', {cx:22,cy:22,r:rRing,fill:'none',stroke:'var(--muted)',strokeWidth:3}),
+              React.createElement('circle', {cx:22,cy:22,r:rRing,fill:'none',
+                stroke:isRed?'var(--destructive)':'var(--primary)',strokeWidth:3,
+                strokeDasharray:`${dash} ${circ}`,strokeLinecap:'round',
+                style:{transition:'stroke-dasharray .9s linear'}
+              })
+            ),
+            React.createElement('div', {className:'timer-num'}, timeLeft)
+          )
+        ),
+
+        // Hint
+        React.createElement('div', {style:{
+          background:'var(--muted)',borderRadius:'1rem',padding:'1rem 1.25rem',
+          marginBottom:'1.5rem',textAlign:'center'
+        }},
+          React.createElement('div', {style:{fontSize:'.7rem',fontWeight:700,textTransform:'uppercase',letterSpacing:'.08em',color:'var(--muted-fg)',marginBottom:'.375rem'}}, '💡 Petunjuk'),
+          React.createElement('div', {style:{fontSize:'.9375rem',color:'var(--primary-deep)',fontWeight:500,lineHeight:1.5}},
+            question.hint
+          )
+        ),
+
+        // Revealed letters
+        React.createElement('div', {style:{marginBottom:'1.25rem',textAlign:'center'}},
+          React.createElement('div', {style:{fontSize:'.7rem',fontWeight:700,textTransform:'uppercase',letterSpacing:'.08em',color:'var(--muted-fg)',marginBottom:'.625rem'}},
+            `Terdiri dari ${wordLen} huruf${question.word.includes(' ') ? ' (2 kata)' : ''}`
+          ),
+          React.createElement('div', {style:{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'.375rem'}},
+            question.word.split('').map((ch, i) =>
+              ch === ' '
+                ? React.createElement('div', {key:i, style:{width:'1rem'}})
+                : React.createElement('div', {key:i, style:{
+                    width:'2rem',height:'2.25rem',
+                    background: revealed[i] !== '_' ? 'var(--primary)' : 'var(--card)',
+                    border: `2px solid ${revealed[i] !== '_' ? 'var(--primary)' : 'var(--border)'}`,
+                    borderRadius:'.5rem',
+                    display:'flex',alignItems:'center',justifyContent:'center',
+                    fontFamily:"'Plus Jakarta Sans',sans-serif",
+                    fontWeight:800,fontSize:'1rem',
+                    color: revealed[i] !== '_' ? '#fff' : 'transparent',
+                    transition:'all .3s'
+                  }}, revealed[i] !== '_' ? revealed[i] : '')
+            )
+          )
+        ),
+
+        // Input
+        React.createElement('div', {className:'game-input-row'},
+          React.createElement('input', {
+            ref:inputRef,
+            className:'game-input',
+            value:input,
+            placeholder:'Ketik jawabanmu...',
+            onChange:e => setInput(e.target.value),
+            onKeyDown:handleKey,
+          }),
+          React.createElement('button', {className:'btn-kirim', onClick:handleSubmit}, 'Kirim')
+        ),
+
+        // Feedback
+        feedback && React.createElement('div', {
+          className:'feedback '+(feedback.correct?'feedback-ok':'feedback-err'),
+          style:{marginTop:'1rem'}
+        }, feedback.msg),
+
+        // History chips
+        history.length > 0 && React.createElement('div', {className:'history-chips'},
+          history.map((h,i) =>
+            React.createElement('span', {key:i, className:'hist-chip '+(h.correct?'hist-ok':'hist-err')},
+              (h.correct?'✓ ':'✕ ') + h.word
+            )
+          )
+        )
+      ),
+
+      // RESULT STATE
+      gameState === 'result' && React.createElement('div', {className:'game-modal-body'},
+        React.createElement('div', {className:'trophy-box '+(won?'trophy-win':'trophy-lose')},
+          won
+            ? React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:32,height:32,viewBox:'0 0 24 24',fill:'none',stroke:'#fff',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},
+                React.createElement('path',{d:'M6 9H4.5a2.5 2.5 0 0 1 0-5H6'}),
+                React.createElement('path',{d:'M18 9h1.5a2.5 2.5 0 0 0 0-5H18'}),
+                React.createElement('path',{d:'M4 22h16'}),
+                React.createElement('path',{d:'M10 14.66V17a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4h14v13a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-2.34'}),
+                React.createElement('path',{d:'M14 14.66V17'})
+              )
+            : React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:32,height:32,viewBox:'0 0 24 24',fill:'none',stroke:'var(--muted-fg)',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},
+                React.createElement('circle',{cx:12,cy:12,r:10}),
+                React.createElement('path',{d:'M16 16s-1.5-2-4-2-4 2-4 2'}),
+                React.createElement('line',{x1:9,y1:9,x2:'9.01',y2:9}),
+                React.createElement('line',{x1:15,y1:9,x2:'15.01',y2:9})
+              )
+        ),
+        React.createElement('h2', {className:'section-title'},
+          won ? 'Selamat, kamu menang!' : 'Belum berhasil'
+        ),
+        React.createElement('p', {className:'modal-score'}, `Skor akhir: ${score}/${TOTAL_ROUNDS} kata benar`),
+
+        // Round recap
+        React.createElement('div', {style:{width:'100%',marginBottom:'1.25rem',display:'flex',flexDirection:'column',gap:'.5rem',textAlign:'left'}},
+          history.map((h,i) =>
+            React.createElement('div', {key:i, style:{
+              display:'flex',alignItems:'center',gap:'.625rem',
+              padding:'.5rem .875rem',borderRadius:'.75rem',
+              background:h.correct?'hsl(142,60%,40%,.08)':'hsl(0,70%,55%,.07)',
+              border:`1px solid ${h.correct?'hsl(142,60%,40%,.2)':'hsl(0,70%,55%,.15)'}`
+            }},
+              React.createElement('span', {style:{display:'flex',alignItems:'center',justifyContent:'center',width:20,height:20,borderRadius:'50%',background:h.correct?'hsl(142,60%,40%,.15)':'hsl(0,70%,55%,.12)',flexShrink:0}},
+                React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:11,height:11,viewBox:'0 0 24 24',fill:'none',stroke:h.correct?'var(--success)':'var(--destructive)',strokeWidth:2.5,strokeLinecap:'round',strokeLinejoin:'round'},
+                  h.correct
+                    ? React.createElement('path',{d:'M20 6L9 17l-5-5'})
+                    : React.createElement('path',{d:'M18 6 6 18 M6 6l12 12'})
+                )
+              ),
+              React.createElement('div', {style:{flex:1,minWidth:0}},
+                React.createElement('div', {style:{fontSize:'.8rem',fontWeight:700,color:'var(--primary-deep)'}}, h.word),
+                React.createElement('div', {style:{fontSize:'.75rem',color:'var(--muted-fg)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},
+                  h.correct ? `Jawaban: ${h.answer}` : `Jawabanmu: ${h.answer||'(tidak menjawab)'}`
+                )
+              ),
+              React.createElement('span', {style:{fontSize:'.7rem',color:'var(--muted-fg)',flexShrink:0}}, h.category)
+            )
+          )
+        ),
+
+        won && React.createElement('div', {className:'coupon-card'},
+          React.createElement('div', {className:'coupon-discount'}, 'DISKON 10%'),
+          React.createElement('div', {className:'coupon-code'}, 'Kode: GAME10'),
+          React.createElement('div', {className:'coupon-note'}, '1× pakai · berlaku 5 menit')
+        ),
+
+        React.createElement('div', {className:'modal-btns'},
+          React.createElement('button', {className:'btn-try-again', onClick:handlePlayAgain},
+            '🔄 Coba Lagi'
+          ),
+          won && React.createElement('button', {className:'btn-use-coupon', onClick:handleUseCoupon},
+            '🛍️ Pakai Sekarang'
+          )
+        )
+      )
+    )
+  );
+}
+
+// ============================================================
+// CHART COMPONENTS (Chart.js)
+// ============================================================
+function TxChart() {
+  const canvasRef = useRef(null);
+  const chartRef = useRef(null);
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    if (chartRef.current) chartRef.current.destroy();
+    const ctx = canvasRef.current.getContext('2d');
+    chartRef.current = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: TX_CHART.map(d => d.day),
+        datasets: [{
+          data: TX_CHART.map(d => d.val),
+          borderColor: '#6ab04c',
+          borderWidth: 2.5,
+          pointBackgroundColor: '#6ab04c',
+          pointRadius: 5,
+          tension: 0.3,
+          fill: false,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: 'hsl(88,25%,88%)' }, ticks: { font: { size: 12 } }, border: { display: false } },
+          y: { grid: { color: 'hsl(88,25%,88%)' }, ticks: { font: { size: 12 } }, border: { display: false } }
+        }
+      }
+    });
+    return () => { if (chartRef.current) chartRef.current.destroy(); };
+  }, []);
+  return React.createElement('div', { className: 'chart-card' },
+    React.createElement('div', { className: 'chart-title' }, 'Transaksi 7 hari terakhir'),
+    React.createElement('div', { style: { height: 200, position: 'relative' } },
+      React.createElement('canvas', { ref: canvasRef })
+    )
+  );
+}
+
+function TempChart({ data }) {
+  const canvasRef = useRef(null);
+  const chartRef = useRef(null);
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    if (chartRef.current) chartRef.current.destroy();
+    const ctx = canvasRef.current.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 160);
+    gradient.addColorStop(0, 'rgba(106,176,76,0.18)');
+    gradient.addColorStop(1, 'rgba(106,176,76,0.01)');
+    chartRef.current = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.map((_,i) => ''),
+        datasets: [{
+          data: data.map(d => d.v),
+          borderColor: '#6ab04c',
+          borderWidth: 2,
+          fill: true,
+          backgroundColor: gradient,
+          tension: 0.5,
+          pointRadius: 0,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        animation: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { display: false },
+          y: { min: 4, max: 8, grid: { color: 'hsl(88,25%,88%)' }, ticks: { font: { size: 12 } }, border: { display: false } }
+        }
+      }
+    });
+    return () => { if (chartRef.current) chartRef.current.destroy(); };
+  }, [data]);
+  return React.createElement('div', { className: 'chart-card' },
+    React.createElement('div', { className: 'chart-title' }, '🌡 Suhu Mesin (real-time)'),
+    React.createElement('div', { className: 'chart-sub' }, 'Update tiap 3 detik · target: 4–8°C'),
+    React.createElement('div', { style: { height: 160, position: 'relative' } },
+      React.createElement('canvas', { ref: canvasRef })
+    )
+  );
+}
+
+// ============================================================
+// ADMIN PAGE
+// ============================================================
+function AdminPage() {
+  const { products, role } = useApp();
+  const [activeTab, setActiveTab] = useState('overview');
+  const [tempData, setTempData] = useState(() =>
+    Array.from({length:20},(_,i)=>({ t:i, v:+(5.5+Math.random()*1.5).toFixed(1) }))
+  );
+  const [machines, setMachines] = useState(MACHINES);
+
+  useEffect(() => {
+    const iv = setInterval(() => {
+      setTempData(prev => {
+        const next = [...prev.slice(-19), { t: prev.length, v: +(4+Math.random()*4).toFixed(1) }];
+        return next;
+      });
+      setMachines(prev => prev.map(m => m.online ? {...m, temp: +(4+Math.random()*4).toFixed(1)} : m));
+    }, 3000);
+    return () => clearInterval(iv);
+  }, []);
+
+  const menuItems = [
+    { key:'overview', icon:'dashboard', label:'Overview', labelShort:'Overview' },
+    { key:'products', icon:'package', label:'Produk & Stok', labelShort:'Produk' },
+    { key:'machines', icon:'cpu', label:'Mesin', labelShort:'Mesin' },
+    { key:'transactions', icon:'receipt', label:'Transaksi', labelShort:'Transaksi' },
+    { key:'notifications', icon:'bell', label:'Notifikasi', labelShort:'Notif' },
+    { key:'settings', icon:'settings', label:'Pengaturan', labelShort:'Setting' },
+  ];
+
+  const totalRevenue = TRANSACTIONS.reduce((s,t) => s+t.total, 0);
+  const lowStock = products.filter(p=>p.stock<=3&&p.stock>0);
+
+  return React.createElement('div', {className:'admin-layout page-wrap'},
+    // Sidebar
+    React.createElement('aside', {className:'sidebar'},
+      React.createElement('div', {className:'sidebar-header', style:{display:'none'}},
+        React.createElement(Logo)
+      ),
+      React.createElement('ul', {className:'sidebar-menu'},
+        menuItems.map(m =>
+          React.createElement('li', {
+            key:m.key,
+            className:'sidebar-item'+(activeTab===m.key?' active':''),
+            onClick:()=>setActiveTab(m.key),
+            title:m.label
+          },
+            React.createElement(Icon,{name:m.icon,size:17}),
+            React.createElement('span', {className:'sidebar-label'}, m.label)
+          )
+        )
+      ),
+      React.createElement('div', {className:'sidebar-footer'},
+        'Login sebagai ', React.createElement('strong',null,role==='admin'?'admin':'operator')
+      )
+    ),
+
+    // Main
+    React.createElement('main', {className:'admin-main'},
+      React.createElement('div', {className:'admin-topbar'},
+        React.createElement('h1', {className:'admin-title'}, 
+          activeTab==='overview'?'Overview':
+          activeTab==='products'?'Produk & Stok':
+          activeTab==='machines'?'Mesin':
+          activeTab==='transactions'?'Transaksi':
+          activeTab==='notifications'?'Notifikasi':'Pengaturan'
+        )
+      ),
+
+      // OVERVIEW
+      activeTab==='overview' && React.createElement('div', null,
+        React.createElement('div', {className:'stats-grid'},
+          [
+            { icon:'wifi', label:'Mesin Online', val:'2/3' },
+            { icon:'package', label:'Total Produk', val:products.length },
+            { icon:'receipt', label:'Transaksi Hari Ini', val:'7' },
+            { icon:'star', label:'Pendapatan', val:'Rp80.000' },
+          ].map(s =>
+            React.createElement('div', {key:s.label, className:'stat-card'},
+              React.createElement('div', {className:'stat-card-icon'}, React.createElement(Icon,{name:s.icon,size:18,color:'var(--primary)'})),
+              React.createElement('div', {className:'stat-card-label'}, s.label),
+              React.createElement('div', {className:'stat-card-val'}, s.val)
+            )
+          )
+        ),
+
+        React.createElement('div', {className:'charts-grid'},
+          React.createElement(TxChart),
+          React.createElement(TempChart, {data:tempData})
+        ),
+
+        React.createElement('div', {className:'machines-grid'},
+          machines.map(m =>
+            React.createElement('div', {key:m.id, className:'machine-card'},
+              React.createElement('div', {className:'machine-header'},
+                React.createElement('div', null,
+                  React.createElement('div', {className:'machine-id'}, m.id),
+                  React.createElement('div', {className:'machine-name'}, m.name),
+                  React.createElement('div', {className:'machine-loc'}, m.loc)
+                ),
+                React.createElement('div', {className:m.online?'badge-online':'badge-offline'},
+                  React.createElement(Icon,{name:m.online?'wifi':'wifoff',size:12}),
+                  m.online?'Online':'Offline'
+                )
+              ),
+              React.createElement('div', {className:'machine-temp'},
+                m.online ? m.temp : '—', React.createElement('span',null, m.online ? ' °C' : '')
+              ),
+              React.createElement('div', {className:'machine-updated'}, `Update 26/4/2026, ${m.ping}`)
+            )
+          )
+        )
+      ),
+
+      // PRODUCTS
+      activeTab==='products' && React.createElement('div', {style:{background:'var(--card)',borderRadius:'1rem',border:'1px solid var(--border)',overflow:'hidden'}},
+        React.createElement('div', {style:{padding:'1.25rem 1.5rem',borderBottom:'1px solid var(--border)',display:'flex',justifyContent:'space-between',alignItems:'center'}},
+          React.createElement('div', null,
+            React.createElement('div', {style:{fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:700,fontSize:'1.0625rem',color:'var(--primary-deep)'}}, 'Produk & Stok'),
+            React.createElement('div', {style:{fontSize:'.8125rem',color:'var(--muted-fg)',marginTop:'.2rem'}}, 'Otomatis menandai stok rendah & mendekati kadaluarsa.')
+          ),
+          React.createElement('button', {
+            style:{background:'var(--primary)',color:'#fff',border:'none',padding:'.5rem 1.25rem',borderRadius:'999px',fontWeight:700,fontSize:'.875rem',cursor:'pointer',display:'flex',alignItems:'center',gap:'.375rem'}
+          }, '+ Tambah Produk')
+        ),
+        React.createElement('div', {className:'data-table-wrap'},
+        React.createElement('table', {className:'data-table'},
+          React.createElement('thead', null,
+            React.createElement('tr', null,
+              ['Produk','Kategori','Stok','Harga','Kadaluarsa','Status','Aksi'].map(h =>
+                React.createElement('th', {key:h}, h)
+              )
+            )
+          ),
+          React.createElement('tbody', null,
+            products.map(p => {
+              const msLeft = new Date(p.expiresAt) - new Date();
+              const hLeft = msLeft / (1000*60*60);
+              const daysLeft = msLeft / (1000*60*60*24);
+              let statusEl;
+              if (hLeft < 24 && hLeft > 0) {
+                statusEl = React.createElement('span', {
+                  style:{background:'hsl(38,92%,55%,.15)',color:'hsl(38,92%,40%)',padding:'.2rem .625rem',borderRadius:'999px',fontSize:'.75rem',fontWeight:700}
+                }, `Kadaluarsa ${Math.ceil(hLeft)}h`);
+              } else if (daysLeft < 7) {
+                statusEl = React.createElement('span', {
+                  style:{background:'hsl(38,92%,55%,.15)',color:'hsl(38,92%,40%)',padding:'.2rem .625rem',borderRadius:'999px',fontSize:'.75rem',fontWeight:700}
+                }, 'Kadaluarsa dekat');
+              } else if (p.stock <= 3 && p.stock > 0) {
+                statusEl = React.createElement('span', {
+                  style:{background:'hsl(0,70%,55%,.1)',color:'var(--destructive)',padding:'.2rem .625rem',borderRadius:'999px',fontSize:'.75rem',fontWeight:700}
+                }, 'Stok rendah');
+              } else if (p.stock === 0) {
+                statusEl = React.createElement('span', {
+                  style:{background:'hsl(0,70%,55%,.1)',color:'var(--destructive)',padding:'.2rem .625rem',borderRadius:'999px',fontSize:'.75rem',fontWeight:700}
+                }, 'Habis');
+              } else {
+                statusEl = React.createElement('span', {
+                  style:{background:'hsl(142,60%,40%,.1)',color:'var(--success)',padding:'.2rem .625rem',borderRadius:'999px',fontSize:'.75rem',fontWeight:700}
+                }, 'Aman');
+              }
+              return React.createElement('tr', {key:p.id},
+                React.createElement('td', null, React.createElement('span', {style:{display:'flex',alignItems:'center',gap:'.5rem'}}, React.createElement('span',null,p.emoji), p.name)),
+                React.createElement('td', {style:{color:'var(--muted-fg)'}}, p.category),
+                React.createElement('td', null, p.stock),
+                React.createElement('td', null, fmt(p.price)),
+                React.createElement('td', null, p.expiresAt),
+                React.createElement('td', null, statusEl),
+                React.createElement('td', null, React.createElement('button', {
+                  style:{background:'none',border:'none',color:'var(--primary-deep)',fontWeight:700,cursor:'pointer',fontSize:'.875rem'}
+                }, 'Edit'))
+              );
+            })
+          )
+        ))
+      ),
+
+      // MACHINES
+      activeTab==='machines' && React.createElement('div', {style:{background:'var(--card)',borderRadius:'1rem',border:'1px solid var(--border)',overflow:'hidden'}},
+        React.createElement('div', {style:{padding:'1.25rem 1.5rem',borderBottom:'1px solid var(--border)'}},
+          React.createElement('div', {style:{fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:700,fontSize:'1.0625rem',color:'var(--primary-deep)'}}, 'Status Mesin')
+        ),
+        React.createElement('div', {className:'data-table-wrap'},
+        React.createElement('table', {className:'data-table'},
+          React.createElement('thead', null,
+            React.createElement('tr', null,
+              ['ID','Nama','Lokasi','Status','Suhu','Update terakhir'].map(h =>
+                React.createElement('th', {key:h}, h)
+              )
+            )
+          ),
+          React.createElement('tbody', null,
+            machines.map(m =>
+              React.createElement('tr', {key:m.id},
+                React.createElement('td', {style:{color:'var(--muted-fg)',fontSize:'.8rem'}}, m.id),
+                React.createElement('td', {style:{fontWeight:700,color:'var(--primary-deep)'}}, m.name),
+                React.createElement('td', {style:{color:'var(--muted-fg)'}}, m.loc),
+                React.createElement('td', null,
+                  React.createElement('span', {
+                    style:{
+                      background:m.online?'hsl(142,60%,40%,.12)':'hsl(0,70%,55%,.12)',
+                      color:m.online?'var(--success)':'var(--destructive)',
+                      padding:'.2rem .75rem',borderRadius:'999px',
+                      fontSize:'.8rem',fontWeight:700
+                    }
+                  }, m.online?'Online':'Offline')
+                ),
+                React.createElement('td', {style:{fontWeight:600}}, m.online?m.temp+'°C':'—'),
+                React.createElement('td', {style:{color:'var(--muted-fg)',fontSize:'.8rem'}}, `26/4/2026, ${m.ping}`)
+              )
+            )
+          )
+        ))
+      ),
+
+      // TRANSACTIONS
+      activeTab==='transactions' && React.createElement('div', {style:{background:'var(--card)',borderRadius:'1rem',border:'1px solid var(--border)',overflow:'hidden'}},
+        React.createElement('div', {style:{padding:'1.25rem 1.5rem',borderBottom:'1px solid var(--border)'}},
+          React.createElement('div', {style:{fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:700,fontSize:'1.0625rem',color:'var(--primary-deep)'}}, 'Riwayat Transaksi Hari Ini')
+        ),
+        React.createElement('div', {className:'data-table-wrap'},
+        React.createElement('table', {className:'data-table'},
+          React.createElement('thead', null,
+            React.createElement('tr', null,
+              ['ID','Waktu','Produk','Total','Pembayaran','Kupon'].map(h =>
+                React.createElement('th', {key:h}, h)
+              )
+            )
+          ),
+          React.createElement('tbody', null,
+            TRANSACTIONS.map(t =>
+              React.createElement('tr', {key:t.id},
+                React.createElement('td', {style:{color:'var(--muted-fg)',fontSize:'.8rem'}}, t.id),
+                React.createElement('td', null, t.time.split(' ')[1] || t.time),
+                React.createElement('td', null, t.product),
+                React.createElement('td', {style:{fontWeight:600}}, fmt(t.total)),
+                React.createElement('td', null,
+                  React.createElement('span', {
+                    style:{background:'var(--muted)',color:'var(--primary-deep)',padding:'.15rem .625rem',borderRadius:'999px',fontSize:'.75rem',fontWeight:700}
+                  }, t.method)
+                ),
+                React.createElement('td', null, t.coupon !== '-'
+                  ? React.createElement('span', {style:{background:'hsl(88,50%,48%,.12)',color:'var(--primary)',padding:'.15rem .625rem',borderRadius:'999px',fontSize:'.75rem',fontWeight:700}}, t.coupon)
+                  : React.createElement('span', {style:{color:'var(--muted-fg)'}}, '—')
+                )
+              )
+            )
+          )
+        ))
+      ),
+
+      // NOTIFICATIONS
+      activeTab==='notifications' && React.createElement('div', {style:{background:'var(--card)',borderRadius:'1rem',border:'1px solid var(--border)',overflow:'hidden'}},
+        React.createElement('div', {style:{padding:'1.25rem 1.5rem',borderBottom:'1px solid var(--border)'}},
+          React.createElement('div', {style:{fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:700,fontSize:'1.0625rem',color:'var(--primary-deep)'}}, 'Notifikasi Otomatis')
+        ),
+        React.createElement('div', {style:{padding:'1rem',display:'flex',flexDirection:'column',gap:'.75rem'}},
+          [
+            { type:'warn', msg:'Stok hampir habis: Trail Mix Kacang (sisa 3)', time:'baru saja' },
+            { type:'warn', msg:'Stok hampir habis: Susu Almond (sisa 2)', time:'baru saja' },
+            { type:'warn', msg:'Mendekati kadaluarsa: Salad Buah Cup (2026-04-28)', time:'5 menit lalu' },
+            { type:'warn', msg:'Mendekati kadaluarsa: Sandwich Gandum Ayam (2026-04-27)', time:'5 menit lalu' },
+            { type:'warn', msg:'Mendekati kadaluarsa: Sandwich Gandum Veggie (2026-04-27)', time:'5 menit lalu' },
+            { type:'warn', msg:'Mendekati kadaluarsa: Smoothie Berry (2026-04-28)', time:'5 menit lalu' },
+            { type:'err', msg:'HEALTHYFUN #03 offline sejak 19:46', time:'14 menit lalu' },
+            { type:'info', msg:'Kupon GAME10 berhasil digunakan - Transaksi T001', time:'2 jam lalu' },
+          ].map((n,i) =>
+            React.createElement('div', {key:i, style:{
+              background:n.type==='warn'?'hsl(38,92%,55%,.08)':n.type==='err'?'hsl(0,70%,55%,.08)':'hsl(142,60%,40%,.08)',
+              border:`1px solid ${n.type==='warn'?'hsl(38,92%,55%,.2)':n.type==='err'?'hsl(0,70%,55%,.2)':'hsl(142,60%,40%,.2)'}`,
+              borderRadius:'.875rem',padding:'.875rem 1rem',display:'flex',alignItems:'flex-start',gap:'.875rem'
+            }},
+              React.createElement('span', {style:{
+                width:28,height:28,borderRadius:'50%',flexShrink:0,marginTop:'.05rem',display:'flex',alignItems:'center',justifyContent:'center',
+                background:n.type==='warn'?'hsl(38,92%,55%,.15)':n.type==='err'?'hsl(0,70%,55%,.15)':'hsl(142,60%,40%,.15)'
+              }},
+                n.type==='warn'
+                  ? React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'hsl(38,92%,45%)',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},
+                      React.createElement('path',{d:'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z'}),
+                      React.createElement('line',{x1:12,y1:9,x2:12,y2:13}),
+                      React.createElement('line',{x1:12,y1:17,x2:'12.01',y2:17})
+                    )
+                  : n.type==='err'
+                  ? React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'var(--destructive)',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},
+                      React.createElement('circle',{cx:12,cy:12,r:10}),
+                      React.createElement('line',{x1:12,y1:8,x2:12,y2:12}),
+                      React.createElement('line',{x1:12,y1:16,x2:'12.01',y2:16})
+                    )
+                  : React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'var(--success)',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},
+                      React.createElement('path',{d:'M22 11.08V12a10 10 0 1 1-5.93-9.14'}),
+                      React.createElement('path',{d:'M22 4L12 14.01l-3-3'})
+                    )
+              ),
+              React.createElement('div', null,
+                React.createElement('div', {style:{fontSize:'.9rem',fontWeight:500,color:'var(--foreground)'}}, n.msg),
+                React.createElement('div', {style:{fontSize:'.75rem',color:'var(--muted-fg)',marginTop:'.2rem'}}, n.time)
+              )
+            )
+          )
+        )
+      ),
+
+      // SETTINGS
+      activeTab==='settings' && React.createElement('div', {style:{background:'var(--card)',borderRadius:'1rem',border:'1px solid var(--border)',padding:'2rem'}},
+        React.createElement('h3', {style:{fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:700,marginBottom:'1rem',color:'var(--primary-deep)'}}, 'Pengaturan Sistem'),
+        React.createElement('p', {style:{color:'var(--muted-fg)'}}, 'Fitur pengaturan tersedia di versi produksi.')
+      )
+    )
+  );
+}
+
+// ============================================================
+// KONSEP PAGE
+// ============================================================
+function KonsepPage() {
+  return React.createElement('div', {className:'konsep-page page-wrap'},
+    React.createElement('div', {style:{marginBottom:'3rem',textAlign:'center'}},
+      React.createElement('p', {className:'section-label'}, 'Dokumentasi Teknis'),
+      React.createElement('h1', {className:'section-title'}, 'Konsep & Arsitektur Sistem'),
+      React.createElement('p', {style:{color:'var(--muted-fg)',maxWidth:560,margin:'0 auto'}},
+        'Penjelasan lengkap tentang arsitektur, teknologi, dan alur data HEALTHYFUN Smart Vending IoT.'
+      )
+    ),
+
+    // Architecture
+    React.createElement('div', {className:'konsep-section'},
+      React.createElement('h2', {className:'konsep-title'},
+        React.createElement(Icon,{name:'cpu',size:22,color:'var(--primary)'}), ' Arsitektur Sistem'
+      ),
+      React.createElement('div', {className:'arch-box'},
+        `[ESP32 + Sensor Suhu / Load Cell]
+        │ MQTT / HTTPS
+        ▼
+[Backend API (Node / Supabase)] ───► [PostgreSQL Database]
+        │
+        ├──► [Dashboard Admin Web]
+        └──► [Vending Touchscreen UI]
+                │
+                └──► [QRIS Payment Gateway]`
+      )
+    ),
+
+    // Flow
+    React.createElement('div', {className:'konsep-section'},
+      React.createElement('h2', {className:'konsep-title'},
+        React.createElement(Icon,{name:'arrow',size:22,color:'var(--primary)'}), ' Flow Data End-to-End'
+      ),
+      React.createElement('div', {className:'flow-steps'},
+        [
+          'Sensor ESP32 membaca suhu & berat stok setiap 3 detik',
+          'Data dikirim via MQTT ke broker cloud',
+          'Backend API menerima dan menyimpan ke PostgreSQL',
+          'WebSocket push realtime ke Dashboard Admin',
+          'Dashboard menampilkan grafik suhu & notifikasi stok rendah',
+        ].map((s,i) =>
+          React.createElement('div', {key:i, className:'flow-step'},
+            React.createElement('div', {className:'flow-num'}, i+1),
+            React.createElement('div', {className:'flow-text'}, s)
+          )
+        )
+      )
+    ),
+
+    // User flow
+    React.createElement('div', {className:'konsep-section'},
+      React.createElement('h2', {className:'konsep-title'},
+        React.createElement(Icon,{name:'home',size:22,color:'var(--primary)'}), ' User Journey'
+      ),
+      React.createElement('div', {className:'timeline'},
+        [
+          { emoji:'🚶', title:'Datang ke Mesin', desc:'User mendekati vending machine HEALTHYFUN.' },
+          { emoji:'📋', title:'Lihat Menu', desc:'Browse produk dengan filter kategori & info gizi.' },
+          { emoji:'🎮', title:'Main Game (opsional)', desc:'Mainkan Tebak Kata 3 ronde untuk mendapat kupon.' },
+          { emoji:'🏆', title:'Menang & Dapat Kupon', desc:'Skor ≥2 → kupon GAME10 10% berlaku 5 menit.' },
+          { emoji:'🛒', title:'Pilih Produk', desc:'Klik produk, lihat detail gizi, tambah ke keranjang.' },
+          { emoji:'💳', title:'Bayar QRIS', desc:'Scan QR dengan e-wallet, pembayaran instan.' },
+          { emoji:'🤖', title:'Robot Picker Bekerja', desc:'Robot otomatis mengambil pesanan dari slot.' },
+          { emoji:'📦', title:'Produk Keluar', desc:'Ambil produk, stok otomatis terupdate di sistem.' },
+          { emoji:'📊', title:'Admin Ternotifikasi', desc:'Dashboard real-time mencatat transaksi & stok.' },
+        ].map((s,i) =>
+          React.createElement('div', {key:i, className:'tl-item'},
+            React.createElement('div', {className:'tl-dot'}, s.emoji),
+            React.createElement('div', {className:'tl-content'},
+              React.createElement('div', {className:'tl-title'}, s.title),
+              React.createElement('div', {className:'tl-desc'}, s.desc)
+            )
+          )
+        )
+      )
+    ),
+
+    // Stack
+    React.createElement('div', {className:'konsep-section'},
+      React.createElement('h2', {className:'konsep-title'},
+        React.createElement(Icon,{name:'concept',size:22,color:'var(--primary)'}), ' Stack Produksi'
+      ),
+      React.createElement('div', {className:'tech-grid'},
+        [
+          { icon:'⚛️', name:'React + Tailwind', desc:'Frontend SPA' },
+          { icon:'🟢', name:'Node.js / Supabase', desc:'Backend API' },
+          { icon:'🐘', name:'PostgreSQL', desc:'Database utama' },
+          { icon:'🔌', name:'ESP32 + Sensor', desc:'IoT hardware' },
+          { icon:'📡', name:'MQTT Broker', desc:'IoT messaging' },
+          { icon:'💳', name:'QRIS Gateway', desc:'Pembayaran' },
+        ].map(t =>
+          React.createElement('div', {key:t.name, className:'tech-card'},
+            React.createElement('div', {className:'tech-icon'}, t.icon),
+            React.createElement('div', {className:'tech-name'}, t.name),
+            React.createElement('div', {className:'tech-desc'}, t.desc)
+          )
+        )
+      )
+    )
+  );
+}
+
+// ============================================================
+// APP
+// ============================================================
+function App() {
+  return React.createElement(AppProvider, null,
+    React.createElement(AppContent)
+  );
+}
+
+function AppContent() {
+  const { page } = useApp();
+  return React.createElement('div', null,
+    React.createElement(TopBar),
+    page === 'home' && React.createElement(HomePage),
+    page === 'vending' && React.createElement(VendingPage),
+    page === 'game' && React.createElement(GamePage),
+    page === 'admin' && React.createElement(AdminPage),
+    page === 'konsep' && React.createElement(KonsepPage),
+    React.createElement(ToastContainer)
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
